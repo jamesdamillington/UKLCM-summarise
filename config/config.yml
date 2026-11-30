@@ -11,6 +11,28 @@ paths:
   derived_dir: data/derived   # intermediate rasters (gitignored with data/)
   output_dir: outputs         # zone-level tables
 
+# Known fire sites, used for visual checks of candidate wildland definitions
+# (analysis/map_composites.R). Not a validation dataset: approximate
+# start/centre points only, no burned-area perimeters.
+# Coordinates are WGS84 decimal degrees (EPSG:4326), converted from DMS
+# supplied by JM; DMS kept in comments for checking.
+reference_sites:
+  wennington_2022:
+    label: Wennington
+    year: 2022            # 19 Jul 2022
+    lat: 51.506361        # 51°30'22.9"N
+    lon: 0.217222         # 0°13'02.0"E
+  wanstead_flats_2022:
+    label: Wanstead Flats
+    year: 2022            # exact date to confirm
+    lat: 51.560639        # 51°33'38.3"N
+    lon: 0.023111         # 0°01'23.2"E
+  dagenham_2022:
+    label: Dagenham
+    year: 2022            # exact date to confirm
+    lat: 51.536778        # 51°32'12.4"N
+    lon: 0.163472         # 0°09'48.5"E
+
 # One entry per LCM year x geography x zoning combination.
 # Phase 2 will add further years and England-wide zones.
 runs:
