@@ -97,27 +97,29 @@ site_buffer_shares <- sites |>
   arrange(label, desc(share)) |>
   select(label, class_code, class_name, share)
 
-cat("LCM class at each site point:\n")
-sites |>
+site_point_classes <- sites |>
   st_drop_geometry() |>
   mutate(class_code = site_point_class) |>
   left_join(class_table, by = "class_code") |>
-  select(label, zone_id, class_code, class_name) |>
-  print()
+  select(site_id, label, zone_id, class_code, class_name)
+
+cat("LCM class at each site point:\n")
+print(site_point_classes)
 
 cat("\nClass shares within", site_buffer_m, "m of each site:\n")
 print(site_buffer_shares, n = Inf)
 
 # Where does each site's LSOA sit in the study-area distribution of each
 # composite? Percentile near 1 = among the highest-scoring zones.
-cat("\nSite LSOA values and percentiles across all zones:\n")
-composition |>
+site_zone_percentiles <- composition |>
   select(all_of(c(id_field, composite_cols))) |>
   mutate(across(all_of(composite_cols), percent_rank, .names = "{.col}_pctl")) |>
-  inner_join(st_drop_geometry(select(sites, label, zone_id)),
+  inner_join(st_drop_geometry(select(sites, site_id, label, zone_id)),
              by = setNames("zone_id", id_field)) |>
-  relocate(label) |>
-  print(width = Inf)
+  relocate(site_id, label)
+
+cat("\nSite LSOA values and percentiles across all zones:\n")
+print(site_zone_percentiles, width = Inf)
 
 # ---- Close-up maps: LCM classes with LSOA boundaries -------------------------
 # Raster to data frame for geom_raster(); fine at 4 km x 4 km (~25k pixels).
@@ -164,22 +166,24 @@ incomplete_zones <- composition |>
 incomplete_geom <- zones |>
   filter(.data[[id_field]] %in% incomplete_zones[[id_field]])
 
-cat("\nZones with valid_area_share < 0.99: where is the missing area?\n")
-incomplete_zones |>
-  left_join(
-    tibble(
-      !!id_field := incomplete_geom[[id_field]],
-      outside_extent_m2 = as.numeric(st_area(st_difference(incomplete_geom,
-                                                           raster_extent)))
-    ),
-    by = id_field
-  ) |>
+# st_difference() returns only zones with some area outside the extent (zero
+# rows if none), so build the table from its own result, not incomplete_geom.
+outside_extent <- st_difference(incomplete_geom, raster_extent)
+outside_extent <- tibble(
+  !!id_field := outside_extent[[id_field]],
+  outside_extent_m2 = as.numeric(st_area(outside_extent))
+)
+
+incomplete_missing_area <- incomplete_zones |>
+  left_join(outside_extent, by = id_field) |>
   # st_difference drops zones wholly inside the extent; they have none outside.
   mutate(
     outside_extent_m2 = coalesce(outside_extent_m2, 0),
     nodata_inside_m2 = zone_area_m2 - valid_area_m2 - outside_extent_m2
-  ) |>
-  print(width = Inf)
+  )
+
+cat("\nZones with valid_area_share < 0.99: where is the missing area?\n")
+print(incomplete_missing_area, width = Inf)
 
 incomplete_map <- function(zone) {
   window <- zone |> st_buffer(250)
@@ -196,8 +200,21 @@ incomplete_map <- function(zone) {
 incomplete_maps <- split(incomplete_geom, incomplete_geom[[id_field]]) |>
   purrr::map(incomplete_map)
 
-# ---- Save figures ------------------------------------------------------------
-fig_dir <- file.path(run_config$output_dir, run_config$run_name, "figures")
+# ---- Save tables and figures -------------------------------------------------
+run_dir <- file.path(run_config$output_dir, run_config$run_name)
+
+site_point_classes |>
+  write_zone_table(file.path(run_dir, "check_site_point_class.csv"))
+site_buffer_shares |>
+  mutate(buffer_m = site_buffer_m) |>
+  write_zone_table(file.path(run_dir, "check_site_buffer_shares.csv"))
+site_zone_percentiles |>
+  write_zone_table(file.path(run_dir, "check_site_zone_percentiles.csv"))
+incomplete_missing_area |>
+  write_zone_table(file.path(run_dir, "check_incomplete_zones.csv"))
+cat("\nTables written to", run_dir, "\n")
+
+fig_dir <- file.path(run_dir, "figures")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 
 ggsave(file.path(fig_dir, "composites_study_area.png"), composite_map,
