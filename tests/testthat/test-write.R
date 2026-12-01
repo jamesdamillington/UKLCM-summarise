@@ -42,3 +42,21 @@ test_that("write_tiled_raster writes 256x256 tiles", {
 
   expect_match(gdal_info, "Block=256x256")
 })
+
+test_that("write_tiled_raster keeps mask zeros, Inf and layer names with other settings", {
+  mask <- terra::rast(nrows = 1, ncols = 3, vals = c(0, NA, 1))
+  names(mask) <- "veg_a"
+  distance <- terra::rast(nrows = 1, ncols = 3, vals = c(25, NA, Inf))
+
+  mask_back <- write_tiled_raster(mask, tempfile(fileext = ".tif"), NAflag = 255) |>
+    terra::rast()
+  distance_back <- write_tiled_raster(distance, tempfile(fileext = ".tif"),
+                                      datatype = "FLT4S", NAflag = NA) |>
+    terra::rast()
+
+  expect_equal(as.vector(terra::values(mask_back)), c(0, NA, 1))
+  expect_equal(names(mask_back), "veg_a")
+  # Float NoData reads back as NaN, which is.na() still catches.
+  expect_equal(is.na(terra::values(distance_back))[, 1], c(FALSE, TRUE, FALSE))
+  expect_equal(terra::values(distance_back)[c(1, 3), 1], c(25, Inf))
+})

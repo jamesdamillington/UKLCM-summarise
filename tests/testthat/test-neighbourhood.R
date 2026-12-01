@@ -136,3 +136,64 @@ test_that("surface_distance rejects masks on different grids", {
 
   expect_error(surface_distance(small, large), "same grid")
 })
+
+# ---- Pipeline helpers --------------------------------------------------------
+
+test_neighbourhood_config <- list(
+  built_composite = "built",
+  vegetation_composites = c("veg_a", "veg_b"),
+  water_groups = c("fresh", "salt"),
+  ember_sets = list(trees = "wood", trees_heath = c("wood", "heath"))
+)
+test_class_groups <- list(wood = 1, heath = 9, fresh = 14, salt = 13, urban = 20)
+test_composite_groups <- list(built = 20, veg_a = 1, veg_b = c(1, 9))
+
+test_that("neighbourhood_class_sets resolves config names to class codes", {
+  sets <- neighbourhood_class_sets(
+    test_neighbourhood_config, test_class_groups, test_composite_groups
+  )
+
+  expect_equal(sets$built, 20)
+  expect_equal(sets$water, c(13, 14))
+  expect_equal(sets$vegetation, list(veg_a = 1, veg_b = c(1, 9)))
+  expect_equal(sets$ember, list(trees = 1, trees_heath = c(1, 9)))
+})
+
+test_that("neighbourhood_class_sets errors on unknown names", {
+  bad_composite <- test_neighbourhood_config
+  bad_composite$vegetation_composites <- "veg_z"
+  bad_group <- test_neighbourhood_config
+  bad_group$water_groups <- "lake"
+
+  expect_error(
+    neighbourhood_class_sets(bad_composite, test_class_groups, test_composite_groups),
+    "veg_z"
+  )
+  expect_error(
+    neighbourhood_class_sets(bad_group, test_class_groups, test_composite_groups),
+    "lake"
+  )
+})
+
+test_that("class_masks gives one named layer per class set", {
+  classes <- raster_from_matrix(matrix(c(1, 9, 20, NA), nrow = 1))
+
+  masks <- class_masks(classes, list(veg_a = 1, veg_b = c(1, 9)))
+
+  expect_equal(names(masks), c("veg_a", "veg_b"))
+  expect_equal(as_grid(masks[["veg_b"]]), matrix(c(1, 1, 0, NA), nrow = 1))
+})
+
+test_that("surface_distances and straight_distances keep layer names", {
+  classes <- raster_from_matrix(water_with_gap)
+  masks <- class_masks(classes, list(veg = 1, built = 20))
+  water <- class_mask(classes, 13)
+
+  surface <- surface_distances(masks, water)
+  straight <- straight_distances(masks)
+
+  expect_equal(names(surface), c("veg", "built"))
+  expect_equal(names(straight), c("veg", "built"))
+  # Each layer matches the single-layer function.
+  expect_equal(as_grid(surface[["veg"]]), as_grid(surface_distance(masks[["veg"]], water)))
+})

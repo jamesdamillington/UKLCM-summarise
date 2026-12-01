@@ -86,3 +86,63 @@ finish_distance <- function(distance, valid, name) {
   names(distance) <- name
   distance
 }
+
+# ---- Pipeline helpers -------------------------------------------------------
+
+# Resolve the class sets named in the config's neighbourhood: section into
+# LCM class codes.
+#
+# neighbourhood is run_config$neighbourhood; class_groups and composite_groups
+# are named lists of class codes (composites already expanded). Names, not
+# codes, are used in the config so that sets follow any regrouping.
+#
+# Returns a list:
+#   built      - class codes of the built composite
+#   water      - class codes of all water groups combined
+#   vegetation - named list, one entry per vegetation composite
+#   ember      - named list, one entry per ember-producing set
+neighbourhood_class_sets <- function(neighbourhood, class_groups, composite_groups) {
+  composite_names <- c(neighbourhood$built_composite, neighbourhood$vegetation_composites)
+  unknown <- composite_names |> setdiff(names(composite_groups))
+  if (length(unknown) > 0) {
+    stop("Unknown composites in neighbourhood config: ", toString(unknown))
+  }
+
+  # expand_composite_groups() checks the group names and combines their codes.
+  list(water = neighbourhood$water_groups) |>
+    expand_composite_groups(class_groups) |>
+    c(list(
+      built = composite_groups[[neighbourhood$built_composite]],
+      vegetation = composite_groups[neighbourhood$vegetation_composites],
+      ember = neighbourhood$ember_sets |> expand_composite_groups(class_groups)
+    ))
+}
+
+# One mask layer per class set, named after the set.
+#
+# class_sets is a named list of class code vectors, e.g. the $vegetation
+# entry of neighbourhood_class_sets().
+class_masks <- function(class_raster, class_sets) {
+  class_sets |>
+    purrr::imap(\(codes, set_name) class_mask(class_raster, codes, name = set_name)) |>
+    unname() |>
+    terra::rast()
+}
+
+# Surface-spread distance to each layer of a multi-layer target mask, all
+# around the same barrier. Output layers keep the target layer names.
+surface_distances <- function(target_masks, barrier_mask) {
+  names(target_masks) |>
+    purrr::map(\(set_name) {
+      surface_distance(target_masks[[set_name]], barrier_mask, name = set_name)
+    }) |>
+    terra::rast()
+}
+
+# Straight-line distance to each layer of a multi-layer target mask. Output
+# layers keep the target layer names.
+straight_distances <- function(target_masks) {
+  names(target_masks) |>
+    purrr::map(\(set_name) straight_distance(target_masks[[set_name]], name = set_name)) |>
+    terra::rast()
+}

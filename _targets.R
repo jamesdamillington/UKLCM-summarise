@@ -8,9 +8,10 @@
 # To build a run other than the config's default_run:
 #   Sys.setenv(RUI_RUN = "run_name"); targets::tar_make()
 #
-# Current stage: aspatial composition of each zone. Neighbourhood
-# measures (vegetation share within a radius, distance to large patches) will be
-# added later as further targets computed wall-to-wall, then summarised to zones.
+# Current stage: aspatial composition of each zone, plus the first
+# wall-to-wall neighbourhood layers (masks, surface-spread and straight-line
+# distances). Patches, focal share, edge length and zone summaries of these
+# layers come later.
 
 library(targets)
 
@@ -26,6 +27,11 @@ tar_source("R")
 # tarchetypes package (not currently a dependency).
 selected_run <- Sys.getenv("RUI_RUN", unset = "") |>
   (\(x) if (x == "") NULL else x)()
+
+# Where a run's derived neighbourhood rasters are written.
+neighbourhood_path <- function(run_config, file_name) {
+  file.path(run_config$derived_dir, run_config$run_name, "neighbourhood", file_name)
+}
 
 list(
   # ---- Configuration ---------------------------------------------------------
@@ -87,6 +93,57 @@ list(
     zone_composition,
     list(class_fractions, group_fractions, composite_fractions, zone_confidence) |>
       purrr::reduce(dplyr::left_join, by = zone_id_field)
+  ),
+
+  # ---- Neighbourhood layers --------------------------------------------------
+  # Wall-to-wall per-cell layers, one multi-layer GeoTIFF per target with
+  # layers named after the class set. Split so that editing ember sets does
+  # not rerun the (slow) surface distances, and vice versa.
+  tar_target(
+    neighbourhood_sets,
+    run_config$neighbourhood |>
+      neighbourhood_class_sets(class_groups, composite_groups)
+  ),
+  # Masks are 0/1 with NoData, so 255 (not 0) is the file's NoData value.
+  tar_target(
+    base_mask_file,
+    read_lcm(lcm_file)[["class"]] |>
+      class_masks(neighbourhood_sets[c("built", "water")]) |>
+      write_tiled_raster(neighbourhood_path(run_config, "masks_base.tif"), NAflag = 255),
+    format = "file"
+  ),
+  tar_target(
+    vegetation_mask_file,
+    read_lcm(lcm_file)[["class"]] |>
+      class_masks(neighbourhood_sets$vegetation) |>
+      write_tiled_raster(neighbourhood_path(run_config, "masks_vegetation.tif"),
+                         NAflag = 255),
+    format = "file"
+  ),
+  tar_target(
+    ember_mask_file,
+    read_lcm(lcm_file)[["class"]] |>
+      class_masks(neighbourhood_sets$ember) |>
+      write_tiled_raster(neighbourhood_path(run_config, "masks_ember.tif"), NAflag = 255),
+    format = "file"
+  ),
+  # Surface-spread distance (m) to each vegetation composite, around water.
+  tar_target(
+    vegetation_surface_distance_file,
+    terra::rast(vegetation_mask_file) |>
+      surface_distances(barrier_mask = terra::rast(base_mask_file)[["water"]]) |>
+      write_tiled_raster(neighbourhood_path(run_config, "surface_distance_vegetation.tif"),
+                         datatype = "FLT4S", NAflag = NA),
+    format = "file"
+  ),
+  # Straight-line distance (m) to each ember-producing set, ignoring water.
+  tar_target(
+    ember_straight_distance_file,
+    terra::rast(ember_mask_file) |>
+      straight_distances() |>
+      write_tiled_raster(neighbourhood_path(run_config, "straight_distance_ember.tif"),
+                         datatype = "FLT4S", NAflag = NA),
+    format = "file"
   ),
 
   # ---- Outputs ---------------------------------------------------------------
