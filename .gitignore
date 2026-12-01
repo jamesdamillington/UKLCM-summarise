@@ -41,7 +41,8 @@ vignettes/*.pdf
 .env
 
 # pkgdown site
-docs/
+docs/*
+!docs/wiki/
 
 # translation temp files
 po/*~

@@ -1,0 +1,59 @@
+---
+id: 01M8RE8DSK1BDPQ67SSWPNRMJZ
+order: 3000
+status: current
+summary: Input datasets, choices made about each, and known unknowns.
+paths:
+  - R/io.R
+  - config/**
+---
+The inputs to the pipeline, the choices made about each, and what is still unknown. File paths, run settings and class groupings are in `config/config.yml` and are not repeated here.
+
+## UKCEH Land Cover Map (LCM)
+
+A 25 m raster with the 21-class scheme (UKCEH 2021/2022 class codes). Band 1 is the class, band 2 the per-parcel probability (0-100) and band 3 the parcel purity (0-100); NoData is 0. Probability and purity are carried through to zone summaries as indicators of classification uncertainty. Phase 2 years: 2007, 2015, 2019 and 2022. Codes, names and provisional groups are listed in the [LCM class key](Data/LCM%20class%20key.md "id=01M8RF3ABE2Z9RF0SPZYD3F7N7").
+
+[LCM 2022 is the starting year, chosen to capture the landscape at the time of the 2022 London fires (Wennington, Dagenham).]{decided by="James Millington" over="a year matched to the LSOA 2021 boundaries"}
+
+[Built land is LCM Urban (20) and Suburban (21).]{decided by="James Millington"}
+
+[LCM 2022 is used for all Phase 1 incident years, as a known limitation; Phase 2 uses year-matched LCM (2007, 2015, 2019, 2022).]{decided by="James Millington" on=2026-12-01} This was an open question until 2026-12-01.
+
+Observed (2026-11-30): the Phase 1 clip is 8351 x 8017 cells. Two Essex LSOAs (E01021609, E01021943) have about 4% NoData; it is a tidal channel strip and needs no action. NoData must be handled explicitly in pixel-level layers so such strips are not treated as non-built.
+
+## LSOA 2021 boundaries
+
+England LSOA 2021 polygons, keyed on `LSOA21CD`. They are the reporting unit, not the classification unit: see [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5").
+
+[Which counties surrounding Greater London are in the Phase 1 extent?]{open by="James Millington"}
+
+[Should 2013-2021 fire incidents be harmonised to 2021 LSOAs through a lookup, or should classification also be run on 2011 LSOAs for those years?]{open by="James Millington"}
+
+## Census, deprivation and address data
+
+Census 2021 and IMD profile who lives in each RUI sub-type (RQ3) and act as ignition-pressure covariates in [Validation](Validation.md "id=01M8RE9855TFG4VYTWD7M9VMQ9"). [Socioeconomic variables are used for exposure profiling and as ignition-pressure covariates only; predicting the RUI from demographics is out of scope.]{decided by="James Millington"} Not yet in the pipeline.
+
+Candidate supporting data, not yet adopted:
+
+- [OS Open UPRN](https://www.ordnancesurvey.co.uk/products/os-open-uprn "cite"): address points for address counts by sub-type (no use classification).
+- [ONS Built Up Areas 2022](https://www.data.gov.uk/dataset/46fff29c-7836-4082-9495-99e87476d402/built-up-areas-december-2022-boundaries-gb-bgg "cite"): an alternative urban edge to LCM 20/21.
+- OS Open Greenspace: a possible split of improved grassland into amenity and agricultural, kept as a sensitivity test.
+
+## Fire incidents
+
+[Fire outcomes come in two tiers: England LSOA-year from the Home Office FoI IRS outdoor fires dataset (2013-2023), and London point-level from LFB incident and mobilisation records (2009-present).]{decided by="James Millington"}
+
+**Home Office IRS outdoor fires (FoI).** Incident-level outdoor fires by LSOA with pumps, duration and a damage-area band; it has no wildfire definition ([Home Office](https://www.gov.uk/government/statistics/outdoor-fires-in-england-incident-level-dataset-expanded "cite")). Unknowns:
+
+- [Which LSOA code version (2011 or 2021) does the IRS dataset use?]{open by="James Millington"}
+- [What does the `_d` suffix mean in the pump and vehicle count fields?]{open by="James Millington"}
+- [Can the damage-area bands stand in for the NFCC 1 ha criterion?]{open by="James Millington"}
+- [Which OUTDOOR_LOCATION_TYPE and PropertyType values define a vegetation fire?]{open by="James Millington"}
+
+**London Fire Brigade.** Incident records with coordinates, property type, AddressQualifier and pump minutes ([London Datastore](https://data.london.gov.uk/dataset/london-fire-brigade-incident-records-em8xy "cite")), linked to per-appliance [mobilisation records](https://data.london.gov.uk/dataset/london-fire-brigade-mobilisation-records-24r65 "cite") for appliance-hours. LFB records no damage area, so the 1 ha criterion is unavailable for this tier.
+
+- [How precise is AddressQualifier for outdoor fires?]{open by="James Millington"}
+
+**Geocoded incidents beyond London.** Access to geocoded incident data from fire and rescue services outside LFB is likely to need a formal data-access agreement (James Millington, 2026-12-01). Until one is in place, the England tier is limited to the LSOA-level IRS FoI data.
+
+**Reference fire sites.** Wennington, Wanstead Flats and Dagenham (all 2022) are held in `config/config.yml` as approximate start or centre points for visual checks. They are not a validation dataset: there are no burned-area perimeters.
