@@ -81,3 +81,51 @@ class_groupings:
       veg_grassland: [deciduous_woodland, coniferous_woodland, seminatural_grassland, heath, wetland, improved_grassland]
       # Adds arable (standing crops and stubble in drought summers): all vegetated land.
       veg_all: [deciduous_woodland, coniferous_woodland, seminatural_grassland, heath, wetland, improved_grassland, arable]
+
+# Neighbourhood stage: per-cell measures of what surrounds each 25 m cell,
+# computed wall-to-wall and then summarised to zones (see GLOSSARY.md,
+# "Neighbourhood measure"; design and reasons in docs/wiki/RUI definition.md).
+#
+# Shared by all runs. Class sets are named by class group or composite from
+# the run's class grouping, not by LCM code, so they follow any regrouping.
+# Lists marked "sweep" are candidate values: a layer is computed for each
+# value that changes it, and thresholds are applied at the zone-summary step.
+neighbourhood:
+  # Composite whose cells count as built land; settlements are its patches.
+  built_composite: built
+  # Composites for which vegetation masks and all vegetation layers are built.
+  vegetation_composites: [veg_seminatural, veg_grassland, veg_all]
+  # Class groups treated as water: a barrier to surface spread, but not to
+  # spotting. NoData is never a barrier.
+  water_groups: [water]
+  # Ember-producing vegetation sets (sweep), as lists of class groups.
+  # PROVISIONAL: placeholders pending a literature check. LCM has no scrub
+  # class, so gorse (a known UK ember source) is only partly captured.
+  ember_sets:
+    conifer: [coniferous_woodland]
+    woodland: [deciduous_woodland, coniferous_woodland]
+    woodland_heath: [deciduous_woodland, coniferous_woodland, heath]
+  # Minimum settlement size in hectares (sweep). 0 = every built patch counts.
+  # 1 ha = 16 cells at 25 m.
+  min_settlement_ha: [0, 1, 5, 25]
+  # Surface-spread reach d in metres (sweep): a settlement cell is in reach if
+  # its distance to vegetation, measured around water, is at most d.
+  # OS-style urban-edge buffer range.
+  reach_distance_m: [75, 100, 125]
+  # Spotting distance S in metres (sweep): a settlement cell is in reach if its
+  # straight-line distance to ember-producing vegetation is at most S.
+  # PROVISIONAL: placeholders pending a literature check.
+  spotting_distance_m: [50, 100, 200]
+  # Radius in metres of circular windows for focal vegetation share (sweep).
+  focal_radius_m: [100, 250, 500]
+  # Vegetation patch area thresholds in km2 (sweep), used at the summary step
+  # to report vegetation area in large patches. Never used to drop vegetation.
+  # Schug et al. use 5 km2 (US-derived).
+  large_patch_km2: [0.5, 1.0, 5.0]
+  # Patch connectivity for settlements and vegetation: 8 = cells touching at
+  # corners join (landscapemetrics default). Not swept.
+  patch_directions: 8
+  # Zones within this distance (m) of the classification extent's edge are
+  # flagged, since their windows, distances and patches are truncated. Fallback
+  # until a clip buffered by 5 km beyond the core zones is available.
+  edge_flag_m: 500
