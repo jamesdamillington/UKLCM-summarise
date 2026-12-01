@@ -1,0 +1,125 @@
+# Tests for R/neighbourhood.R. Rasters are small, 25 m cells on BNG.
+
+# Build a class raster from a matrix given top row first.
+raster_from_matrix <- function(m) {
+  r <- terra::rast(
+    nrows = nrow(m), ncols = ncol(m),
+    xmin = 0, xmax = 25 * ncol(m), ymin = 0, ymax = 25 * nrow(m),
+    crs = "EPSG:27700"
+  )
+  terra::values(r) <- as.vector(t(m))
+  names(r) <- "class"
+  r
+}
+
+# Raster values as a matrix, top row first, for readable comparisons.
+as_grid <- function(r) {
+  matrix(terra::values(r), nrow = terra::nrow(r), byrow = TRUE)
+}
+
+# Vegetation (1) in the left column, water (13) in the middle column with a
+# gap in the bottom row, built land (20) elsewhere:
+#    1 20 13 20 20
+#    1 20 13 20 20
+#    1 20 20 20 20
+water_with_gap <- matrix(c(
+  1, 20, 13, 20, 20,
+  1, 20, 13, 20, 20,
+  1, 20, 20, 20, 20
+), nrow = 3, byrow = TRUE)
+
+# ---- class_mask --------------------------------------------------------------
+
+test_that("class_mask gives 1 for listed classes, 0 for other classes, NA for NoData", {
+  mask <- make_test_class_raster() |> class_mask(c(20, 21), name = "built")
+
+  expect_equal(names(mask), "built")
+  expect_equal(
+    as_grid(mask),
+    matrix(c(
+      0, 0, 1, 1,
+      0, 0, 1, 1,
+      0, 0, 1, NA,
+      0, 0, 1, NA
+    ), nrow = 4, byrow = TRUE)
+  )
+})
+
+test_that("class_mask rejects multi-layer rasters", {
+  r <- make_test_class_raster()
+  expect_error(class_mask(c(r, r), 1), "single-layer")
+})
+
+# ---- straight_distance ---------------------------------------------------------
+
+test_that("straight_distance measures straight through water and NoData", {
+  classes <- raster_from_matrix(matrix(c(1, NA, 13, 20, 20), nrow = 1))
+  distance <- class_mask(classes, 1) |> straight_distance()
+
+  # NoData cell (2nd) is NA in the output but does not block the distance.
+  expect_equal(as_grid(distance), matrix(c(0, NA, 50, 75, 100), nrow = 1))
+})
+
+test_that("straight_distance is Inf on valid cells when there is no target", {
+  classes <- raster_from_matrix(matrix(c(20, NA, 20), nrow = 1))
+  distance <- class_mask(classes, 1) |> straight_distance()
+
+  expect_equal(as_grid(distance), matrix(c(Inf, NA, Inf), nrow = 1))
+})
+
+# ---- surface_distance ----------------------------------------------------------
+
+test_that("surface_distance routes around water that straight_distance crosses", {
+  classes <- raster_from_matrix(water_with_gap)
+  vegetation <- class_mask(classes, 1)
+  water <- class_mask(classes, 13)
+
+  surface <- surface_distance(vegetation, water) |> as_grid()
+  straight <- straight_distance(vegetation) |> as_grid()
+
+  # Top row, fourth column: 75 m in a straight line, but the surface route
+  # goes down through the gap in the bottom row and back up.
+  expect_equal(straight[1, 4], 75)
+  expect_gt(surface[1, 4], straight[1, 4])
+  expect_true(is.finite(surface[1, 4]))
+  # Water cells themselves are NA (barrier), not a distance.
+  expect_true(all(is.na(surface[1:2, 3])))
+  # The bottom row is open, so distances there match straight-line distance.
+  expect_equal(surface[3, ], straight[3, ])
+})
+
+test_that("surface_distance treats NoData as passable, not as a barrier", {
+  # Same layout, but the water column is NoData and there is no water.
+  nodata_strip <- water_with_gap
+  nodata_strip[nodata_strip == 13] <- NA
+  classes <- raster_from_matrix(nodata_strip)
+  vegetation <- class_mask(classes, 1)
+  water <- class_mask(classes, 13)
+
+  surface <- surface_distance(vegetation, water) |> as_grid()
+
+  # Straight across the NoData strip along the top row: 3 cells of 25 m.
+  expect_equal(surface[1, 4], 75)
+  expect_true(all(is.na(surface[1:2, 3])))
+})
+
+test_that("surface_distance is Inf for valid cells enclosed by water", {
+  enclosed <- matrix(c(
+     1, 13, 13, 13,
+     1, 13, 20, 13,
+     1, 13, 13, 13
+  ), nrow = 3, byrow = TRUE)
+  classes <- raster_from_matrix(enclosed)
+
+  surface <- surface_distance(class_mask(classes, 1), class_mask(classes, 13)) |>
+    as_grid()
+
+  expect_equal(surface[2, 3], Inf)
+})
+
+test_that("surface_distance rejects masks on different grids", {
+  small <- raster_from_matrix(matrix(1, nrow = 2, ncol = 2)) |> class_mask(1)
+  large <- raster_from_matrix(matrix(1, nrow = 3, ncol = 3)) |> class_mask(1)
+
+  expect_error(surface_distance(small, large), "same grid")
+})

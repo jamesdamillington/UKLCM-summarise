@@ -41,8 +41,11 @@ read_zones <- function(path, id_field) {
 #
 # Returns a flat list: run_name, the run's own settings (lcm_year, lcm_path,
 # lcm_scheme, zones_path, zone_id_field, class_grouping), the shared output
-# paths (derived_dir, output_dir), plus class_groups and composite_groups
-# from the run's named class grouping.
+# paths (derived_dir, output_dir), class_groups and composite_groups from
+# the run's named class grouping, and the shared neighbourhood settings as a
+# list in $neighbourhood (NULL if the config has no neighbourhood: section).
+# Class group and composite names in $neighbourhood are not checked here;
+# that needs the class codes and happens where they are resolved.
 # run = NULL uses the config's default_run.
 read_run_config <- function(config_path = "config/config.yml", run = NULL) {
   config <- yaml::read_yaml(config_path)
@@ -63,5 +66,6 @@ read_run_config <- function(config_path = "config/config.yml", run = NULL) {
   list(run_name = run) |>
     c(run_settings) |>
     c(config$paths) |>
-    c(grouping[c("class_groups", "composite_groups")])
+    c(grouping[c("class_groups", "composite_groups")]) |>
+    c(list(neighbourhood = config$neighbourhood))
 }

@@ -1,0 +1,84 @@
+# Neighbourhood stage: per-cell measures of what surrounds each cell of the
+# LCM class raster (see GLOSSARY.md, "Neighbourhood measure"). These functions
+# return SpatRasters and never write files.
+#
+# Conventions shared by every function here:
+#   - Masks hold 1 (cell in the set), 0 (other valid cell) or NA (NoData).
+#   - Distances are in CRS units (metres on British National Grid).
+#   - In distance outputs, NA means NoData (or a barrier cell); Inf means a
+#     valid cell from which no target cell can be reached. Inf keeps a test
+#     such as "distance <= d" FALSE instead of propagating NA to summaries.
+
+# Mask of cells whose class is in class_codes.
+#
+# terra::match() rather than %in%, which falls back to base R when terra is
+# not attached. A non-match and NoData both come out as FALSE, so NoData is
+# put back explicitly: otherwise NoData (e.g. beyond LCM coverage, or a tidal
+# channel strip) would be indistinguishable from "valid but not in the set".
+class_mask <- function(class_raster, class_codes, name = "mask") {
+  if (terra::nlyr(class_raster) != 1) {
+    stop("class_raster must be a single-layer SpatRaster of class codes.")
+  }
+  # Parentheses needed: |> binds more tightly than !.
+  mask <- (!is.na(terra::match(class_raster, class_codes))) |>
+    terra::as.int() |>
+    terra::mask(class_raster)
+  names(mask) <- name
+  mask
+}
+
+# Distance from each valid cell to the nearest target cell, travelling around
+# barrier cells (surface spread: fire on the ground cannot cross water).
+#
+# target_mask and barrier_mask are masks as returned by class_mask() on the
+# same grid. NoData cells are passable: NoData is not evidence of a barrier.
+# A cell that is both target and barrier counts as target.
+#
+# Uses terra::gridDist, which finds the shortest path through neighbouring
+# cells (8 directions). On open ground this overestimates straight-line
+# distance by up to about 8% (e.g. 60.4 m instead of 55.9 m for a cell two
+# across and one up at 25 m); the cost of routing around barriers.
+#
+# Returns distances on valid cells; NA on NoData and barrier cells; Inf on
+# valid cells cut off from every target (e.g. enclosed by water).
+surface_distance <- function(target_mask, barrier_mask, name = "surface_distance") {
+  if (!terra::compareGeom(target_mask, barrier_mask, stopOnError = FALSE)) {
+    stop("target_mask and barrier_mask must share the same grid.")
+  }
+  is_target <- terra::ifel(is.na(target_mask), 0, target_mask)
+  is_barrier <- terra::ifel(is.na(barrier_mask), 0, barrier_mask)
+
+  # gridDist codes: 0 = target, any other value = passable, NA = impassable.
+  # Built from scratch so that NoData cells (NA in the masks) become passable.
+  travel <- terra::ifel(is_target == 1, 0, terra::ifel(is_barrier == 1, NA, 1))
+
+  # gridDist warns and returns NaN everywhere when there is no target.
+  distance <- suppressWarnings(terra::gridDist(travel, target = 0))
+  finish_distance(distance, valid = target_mask, exclude = is_barrier == 1 & is_target == 0,
+                  name = name)
+}
+
+# Straight-line distance from each valid cell to the nearest target cell,
+# ignoring barriers (spotting: embers cross water and other gaps).
+#
+# Returns distances on valid cells; NA on NoData; Inf everywhere valid if the
+# mask has no target cells.
+straight_distance <- function(target_mask, name = "straight_distance") {
+  # terra::distance measures from NA cells to the nearest non-NA cell, so
+  # every non-target cell (including NoData) is set to NA here.
+  targets_only <- terra::ifel(target_mask == 1, 1, NA)
+  distance <- terra::distance(targets_only)
+  finish_distance(distance, valid = target_mask, exclude = NULL, name = name)
+}
+
+# Shared clean-up for distance layers: NaN (unreachable, or no target at all)
+# becomes Inf, then NoData and any excluded cells become NA.
+finish_distance <- function(distance, valid, exclude, name) {
+  distance <- terra::ifel(is.na(distance), Inf, distance) |>
+    terra::mask(valid)
+  if (!is.null(exclude)) {
+    distance <- terra::mask(distance, exclude, maskvalues = 1)
+  }
+  names(distance) <- name
+  distance
+}

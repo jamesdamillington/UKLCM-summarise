@@ -112,7 +112,8 @@ write_test_config <- function() {
         class_groups = list(a = 1:2, b = 3L),
         composite_groups = list(ab = c("a", "b"))
       )
-    )
+    ),
+    neighbourhood = list(water_groups = "b", reach_distance_m = c(75L, 100L))
   ) |>
     yaml::write_yaml(path)
   path
@@ -133,6 +134,7 @@ test_that("read_run_config returns the requested run with its class grouping", {
   expect_equal(config$output_dir, "out")
   expect_equal(config$class_groups, list(a = 1:2, b = 3L))
   expect_equal(config$composite_groups, list(ab = c("a", "b")))
+  expect_equal(config$neighbourhood$reach_distance_m, c(75L, 100L))
 })
 
 test_that("read_run_config errors on unknown runs or class groupings", {
@@ -149,6 +151,17 @@ test_that("the project config's default run has the settings the pipeline needs"
   expect_true(all(
     c("run_name", "lcm_year", "lcm_path", "lcm_scheme", "zones_path",
       "zone_id_field", "derived_dir", "output_dir", "class_groups",
-      "composite_groups") %in% names(config)
+      "composite_groups", "neighbourhood") %in% names(config)
   ))
+})
+
+test_that("the project config's neighbourhood settings name known groups and composites", {
+  config <- testthat::test_path("..", "..", "config", "config.yml") |>
+    read_run_config()
+  settings <- config$neighbourhood
+
+  expect_true(settings$built_composite %in% names(config$composite_groups))
+  expect_true(all(settings$vegetation_composites %in% names(config$composite_groups)))
+  expect_true(all(settings$water_groups %in% names(config$class_groups)))
+  expect_true(all(unlist(settings$ember_sets) %in% names(config$class_groups)))
 })
