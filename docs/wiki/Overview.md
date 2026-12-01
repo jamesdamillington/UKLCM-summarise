@@ -39,4 +39,4 @@ flowchart LR
   CENSUS --> EXP
 ```
 
-[The R stack is terra, sf, exactextractr, dplyr and ggplot2, run through targets.]{decided by="James Millington" on=2026-12-01} The code is in [UKLCM-summarise](https://github.com/jamesdamillington/UKLCM-summarise). The zone-composition stage is built and tested; the pixel-level stage is next. Inputs are on [Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ").
+[The R stack is terra, sf, exactextractr, dplyr and ggplot2, run through targets.]{decided by="James Millington" on=2026-12-01} The code is in [ukrui](https://github.com/jamesdamillington/ukrui). The zone-composition stage is built and tested; the pixel-level stage is next. Inputs are on [Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ").

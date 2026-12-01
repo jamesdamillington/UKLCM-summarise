@@ -6,7 +6,7 @@
 #   targets::tar_visnetwork()         # dependency graph
 #
 # To build a run other than the config's default_run:
-#   Sys.setenv(UKLCM_RUN = "run_name"); targets::tar_make()
+#   Sys.setenv(RUI_RUN = "run_name"); targets::tar_make()
 #
 # Current stage: aspatial composition of each zone. Neighbourhood
 # measures (vegetation share within a radius, distance to large patches) will be
@@ -24,7 +24,7 @@ tar_source("R")
 # downstream targets. All runs share one _targets/ store for now; building
 # several years/regions side by side (Phase 2) would use tar_map() from the
 # tarchetypes package (not currently a dependency).
-selected_run <- Sys.getenv("UKLCM_RUN", unset = "") |>
+selected_run <- Sys.getenv("RUI_RUN", unset = "") |>
   (\(x) if (x == "") NULL else x)()
 
 list(
