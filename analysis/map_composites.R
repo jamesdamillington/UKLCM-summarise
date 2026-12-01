@@ -1,8 +1,8 @@
-# Visual checks of the candidate wildland definitions against known fire sites.
+# Visual checks of the candidate vegetation composites against known fire sites.
 #
 # Questions this script is meant to help answer (see CLAUDE.md open questions):
 #   - What LCM class is the ground at known London grass fires? If it is mostly
-#     Improved grassland (4), wildland_narrow cannot see these fires at all.
+#     Improved grassland (4), veg_seminatural cannot see these fires at all.
 #   - Does the LSOA containing each site stand out on any composite?
 #   - Why do a few zones have valid_area_share < 0.99 (clipped raster extent,
 #     or NoData within the raster, e.g. estuary)?
@@ -32,7 +32,7 @@ lcm_class <- read_lcm(lcm_file)[["class"]]
 
 # Analysis settings for this script only (not pipeline parameters).
 composite_cols <- c(
-  "cmp_built", "cmp_wildland_narrow", "cmp_wildland_broad", "cmp_wildland_broadest"
+  "cmp_built", "cmp_veg_seminatural", "cmp_veg_grassland", "cmp_veg_all"
 )
 window_half_width_m <- 2000 # close-up maps: 4 km x 4 km around each site
 # No burned-area perimeters available, so a fixed circle stands in for the

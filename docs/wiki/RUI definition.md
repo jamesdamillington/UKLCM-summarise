@@ -2,7 +2,7 @@
 id: 01M8RE8Z4H1BMXF4YRFGBN5CR5
 order: 4000
 status: current
-summary: 'How the RUI is operationalised from LCM: typology, wildland classes, parameters, pixel-level stage.'
+summary: 'How the RUI is operationalised from LCM: typology, vegetation classes, parameters, neighbourhood stage.'
 paths:
   - R/**
   - analysis/**
@@ -31,41 +31,79 @@ No quantitative criteria exist for these sub-types. [What quantitative criteria,
 
 [An OS-style urban-edge buffer is a candidate rule, with d from 75 to 125 m.]{decided by="James Millington"} Ordnance Survey reports 1.8 million homes (7% of British homes) within 100 m of urban-rural edges, but has not published its method ([OS, 2025-08-12](https://www.ordnancesurvey.co.uk/insights/how-location-data-supports-wildfire-preparedness-across-britain "cite")).
 
-## Wildland classes
+## Vegetation classes
 
-[Which LCM classes count as wildland?]{open by="James Millington"} Three nested composites are kept for sensitivity comparison (class by class in the [LCM class key](Data/LCM%20class%20key.md "id=01M8RF3ABE2Z9RF0SPZYD3F7N7")):
+[Non-built land that can carry a vegetation fire is called vegetation, not wildland, and the composites are renamed veg_seminatural, veg_grassland and veg_all (from narrow, broad and broadest).]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="wildland; vegetation fuel"} "Wildland" implies unmanaged land, but improved grassland is debatable and arable is clearly not wildland [JM](https://console.nimbalyst.com/app/cite/claude-code/5507fa29-7aa2-4235-83cd-1ec93207c4b2/prompt/17427448-9324-4a8c-bc66-6c1fa0dc48ac "by='James Millington' email=james.millington@kcl.ac.uk at=2026-12-01T09:55:24.084Z quote='yes, b. But %27wildland%27 seems a strange term to be using e.g. debatable whether improved grassland is wildland, and arable is most certainly not wildland. what could we call the non-urban but flammable land we are considering in the rural-urban interface for UK?'"). "Vegetation" matches UK operational usage (the NFCC defines a wildfire as an uncontrolled vegetation fire). "Vegetation fuel" was rejected because LCM gives land cover, not fuel properties, and fuel status is seasonal for arable and improved grassland; "fuel" is kept for attributes from a dedicated fuel dataset. Definitions are in `GLOSSARY.md`. "Wildland" stays only when citing US WUI work.
+
+[Which LCM classes count as vegetation?]{open by="James Millington"} Three nested composites are kept for sensitivity comparison (class by class in the [LCM class key](Data/LCM%20class%20key.md "id=01M8RF3ABE2Z9RF0SPZYD3F7N7")):
 
 | Composite | Adds |
 | --- | --- |
-| Narrow | Woodland, semi-natural grassland, heath, wetland |
-| Broad | Improved grassland (4) |
-| Broadest | Arable (3) |
+| `veg_seminatural` | Woodland, semi-natural grassland, heath, wetland |
+| `veg_grassland` | Improved grassland (4) |
+| `veg_all` | Arable (3) |
 
 [Improved grassland (class 4) is kept whole.]{decided by="James Millington" on=2026-11-30 over="splitting class 4 into amenity and agricultural grassland"} Pixel-level rules (distance to the urban edge, focal shares) are expected to exclude remote pasture instead. Splitting class 4 with OS Open Greenspace remains a possible sensitivity test.
 
-Observed in the first run (London 2022): LCM puts most grassland, parks included, in class 4, so semi-natural grassland is almost absent and the narrow composite is effectively woodland only. Within 250 m of each 2022 fire site, class 4 is 91% at Wanstead Flats, 49% at Dagenham and 38% at Wennington (plus 31% arable), so the narrow composite misses all three. The sites span sub-types: Wennington is classic interface, Wanstead Flats an interface island. Caveats: three sites only, and a fixed 250 m circle stands in for the burned area.
+Observed in the first run (London 2022): LCM puts most grassland, parks included, in class 4, so semi-natural grassland is almost absent and `veg_seminatural` is effectively woodland only. Within 250 m of each 2022 fire site, class 4 is 91% at Wanstead Flats, 49% at Dagenham and 38% at Wennington (plus 31% arable), so `veg_seminatural` misses all three. The sites span sub-types: Wennington is classic interface, Wanstead Flats an interface island. Caveats: three sites only, and a fixed 250 m circle stands in for the burned area.
 
 - [Which grassland classes are fire-relevant in the UK: improved (4) against neutral, calcareous and acid (5-7)?]{open by="James Millington"}
-- [Should a minimum wildland patch size exclude urban parks and small fragments, given that Wanstead Flats shows parks can be fire sites in their own right?]{open by="James Millington"}
-- [Hierarchical typology (rural/urban first, then woodland, heath-bog, grassland or arable subtype) or a single composite scale?]{open by="James Millington"} Current leaning (restated 2026-12-01, not decided): hierarchical subtypes (woodland, heath-bog, grassland, arable), with narrow and broad as a sensitivity setting on the first-step thresholds only.
+- [Vegetation patch size never excludes vegetation: small patches such as urban parks stay vegetation, and patch area and enclosure are used only to tell sub-types apart.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="a minimum patch size that drops parks and small fragments"} Wanstead Flats shows parks can be fire sites in their own right.
+- [Hierarchical typology (rural/urban first, then woodland, heath-bog, grassland or arable subtype) or a single composite scale?]{open by="James Millington"} Current leaning (restated 2026-12-01, not decided): hierarchical subtypes (woodland, heath-bog, grassland, arable), with the vegetation composites as a sensitivity setting on the first-step thresholds only.
 
 ## Parameter space
 
 Each of these is to be tested empirically rather than fixed in advance:
 
-- [What minimum wildland share qualifies as RUI (candidates 10%, 25%, 50%)?]{open by="James Millington"}
+- [What minimum vegetation share qualifies as RUI (candidates 10%, 25%, 50%)?]{open by="James Millington"}
 - [What minimum urban (LCM 20/21) share is needed so that remote moorland is not classed as RUI?]{open by="James Millington"}
-- [Does adjacency to wildland in a neighbouring zone confer RUI status (Radeloff interface logic), or only co-occurrence within the zone?]{open by="James Millington"}
+- [Does adjacency to vegetation in a neighbouring zone confer RUI status (Radeloff interface logic), or only co-occurrence within the zone?]{open by="James Millington"}
 - [Which spatial arrangement metrics, if any, should be used (landscapemetrics is under consideration)?]{open by="James Millington"}
 
-## Pixel-level stage
+## Neighbourhood stage
 
-The planned layers, computed once per wildland definition on the full raster, with thresholds applied only at the zone-summary step so the parameter sweep stays cheap:
+The neighbourhood stage computes neighbourhood measures (see `GLOSSARY.md`) wall-to-wall on the raster, then summarises them to zones. Layers are computed once per parameter value that changes them; thresholds are applied only at the summary step so the sweep stays cheap. Design settled in a session on 2026-12-01:
 
-1. Wildland masks per composite, and the built mask (20/21).
-2. Distance to the urban edge (the buffer rule, and the exclusion of remote class 4 pasture); the reverse, built to wildland, for exposure (RQ3).
-3. Focal wildland share in circular windows (r = 100, 250, 500 m).
-4. Large wildland patches (minimum size 0.5-5 km2) and distance to them, to separate interface islands from classic interface.
-5. Zone summaries: wildland area within d of the edge, built area within d of wildland, mean focal share, edge length.
+1. Masks (1 = in set, 0 = other valid cell, NA = NoData): built land, water (13/14), one per vegetation composite and one per ember-producing set.
+2. Settlement and vegetation patches, with area and, for vegetation, enclosure (share of perimeter bordering settlement).
+3. Surface-spread and spotting distances (below).
+4. Focal vegetation share in circular windows (r = 100, 250, 500 m).
+5. Urban edge length.
+6. Zone summaries.
 
-[How should study-area edge effects be handled: flag zones within the largest radius of the raster edge, or clip a wider LCM extent?]{open by="James Millington"}
+[Masks are built from the LCM class band only; probability and purity are summarised within the interface as a diagnostic.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="masking low-confidence pixels; weighting focal shares by probability"} Fringe parcels are often mixed and low in purity, so masking them would remove the interface preferentially. Probability and purity are per parcel, not per pixel.
+
+[Patches use 8-neighbour connectivity for both settlement and vegetation, as a function argument that is not swept.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="4-neighbour"} This matches the landscapemetrics default; ribbon development is left to a later shape measure rather than to connectivity.
+
+[Focal vegetation share excludes NoData from the denominator but keeps water, and each window's valid-cell fraction is stored for flagging.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="counting NoData as non-vegetation; excluding water from the denominator"}
+
+[The first masks are built land, water, the three vegetation composites and three ember-producing sets; water classes and ember sets are defined in a `neighbourhood:` section of the config, with vegetation composites taken from the existing class groupings.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="adding subtype masks now"} Subtype masks can be added as config entries once the typology is decided.
+
+[The urban edge is the boundary between a settlement and vegetation, defined for each vegetation composite.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="the boundary between built land and any non-built land"} Water and bare ground are not edge, so edge length measures interface, not just settlement perimeter. Distance-to-built is computed from built land alone, so the d-buffer rule does not depend on this choice.
+
+[Built land is not size-filtered in the masks: built patches are labelled with their area (8-neighbour), and minimum settlement size is a sweep parameter applied at the summary step (candidates 0, 1, 5 and 25 ha).]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="no filter; a single fixed minimum size baked into the masks"} Without a filter, a farmyard or petrol station among fields produces urban edge just as a town does, which blurs classic and isolated interface. Distance to built land is computed once per candidate minimum size. Known limitation: ribbon development along lanes can join into one long patch that passes an area threshold, so a shape measure may be needed later.
+
+### Reach: surface spread and spotting
+
+[A settlement cell is within reach of vegetation if its surface-spread distance (measured around all mapped water, with NoData passable) is at most d, or its straight-line distance to ember-producing vegetation is at most a spotting distance S.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="straight-line distance through water; water as a barrier above a width threshold"} Surface fire cannot cross water but embers can, and ember production varies by vegetation [JM](https://console.nimbalyst.com/app/cite/claude-code/5507fa29-7aa2-4235-83cd-1ec93207c4b2/prompt/07683a30-7048-4261-bed8-ef357287078c "by='James Millington' email=james.millington@kcl.ac.uk at=2026-12-01T10:22:57.608Z quote='No, let%27s think about this further. Water as a barrier also depends on ember production which varies between veg class. e.g. grass fire less likely to produce embers than woodland. so could water barrier width calculation be skipped if woodland is beyond a given distance?'"). Splitting the two removes the need to measure water width: water wider than S fails the spotting test automatically. NoData is never a barrier. In the London clip the Thames at Wennington is mapped as fresh and salt water, not NoData (checked 2026-12-01).
+
+Swept: the ember-producing set (`{coniferous}`, `{coniferous, deciduous}`, woodland plus heath) and S (50, 100, 200 m). Both sets of values are placeholders.
+
+- [What spotting distances and ember-producing classes does the UK and international literature support?]{open by="James Millington" email=james.millington@kcl.ac.uk}
+- [Should spotting distance vary by vegetation subtype? This depends on the hierarchical typology question.]{open by="James Millington" email=james.millington@kcl.ac.uk}
+
+Known limitation: LCM has no scrub class, so gorse, a known UK ember source, is spread across heath, acid grassland and woodland classes and is caught only partly.
+
+### Edge length
+
+[Urban edge length is counted as cell sides shared by a settlement cell and a vegetation cell, times 25 m, assigned to the zone of the settlement cell; the LCM vector parcels are used once to measure the staircase bias.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="vectorising the raster; computing edges from the LCM vector parcels"} The 25 m raster is a rasterisation of the LCM vector parcels (0.5 ha minimum mappable unit) ([UKCEH LCM2022](https://catalogue.ceh.ac.uk/documents/a413d1c9-5c2a-4864-a3ff-2b9f764ec32d "cite"), checked 2026-12-01) [JM](https://console.nimbalyst.com/app/cite/claude-code/5507fa29-7aa2-4235-83cd-1ec93207c4b2/prompt/a2a2405c-fa15-41b5-a39f-3c21c87656c3 "by='James Millington' email=james.millington@kcl.ac.uk at=2026-12-01T10:46:41.200Z quote='UKCEH raster data are derived from vector I believe? So we wouldn%27t need to %60terra:as.polygons%60 we could just use that other dataset? How would that improve execution time and/or change the recommendation?'"). Vector edges would avoid the staircase bias, but they need the settlement definition rebuilt as polygons and topology operations that are likely to scale worse than raster passes to England. Edge length is used to compare zones; absolute exposure comes from area within reach.
+
+- [Are the LCM vector parcels available through Environment Digimap, and how are parcel boundaries made?]{open by="James Millington" email=james.millington@kcl.ac.uk}
+
+### Zone summaries
+
+[Zone summaries are a long table (zone, measure, parameter values, value), with zeros written explicitly and parameters a measure does not use left empty.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="one wide table"} Measures: settlement area within reach of vegetation, vegetation area within d of settlement, urban edge length, mean focal share, patch-size and enclosure summaries, and diagnostics (valid fraction, edge-effect flag, confidence in the interface). Settlement within reach alone has 324 parameter combinations, which already exceeds the validation design's range; see [Validation](Validation.md "id=01M8RE9855TFG4VYTWD7M9VMQ9").
+
+### Study-area edge effects
+
+[Classify on the study area plus a 5 km buffer and summarise only core zones, with a flag for zones near the raster edge as a fallback until the buffered clip is available.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="flagging and dropping edge zones only; processing all of England now"} About 27% of the current clip is NoData outside the irregular study-area boundary, which biases distances upwards and truncates patches near it. 5 km covers the largest patch threshold. [Should initial testing go straight to all of England to understand compute time?]{open by="James Millington" email=james.millington@kcl.ac.uk} [JM](https://console.nimbalyst.com/app/cite/claude-code/5507fa29-7aa2-4235-83cd-1ec93207c4b2/prompt/fcc5a894-eb9c-43ce-bfe5-5c184d0eef27 "by='James Millington' email=james.millington@kcl.ac.uk at=2026-12-01T10:28:17.992Z quote='yes, b with 5 km buffer for now, but later let%27s explore if we shouldn%27t jump straight to whole of England in some initial testing to understand compute time'")

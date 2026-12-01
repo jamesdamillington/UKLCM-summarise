@@ -2,28 +2,28 @@
 id: 01M8RF3ABE2Z9RF0SPZYD3F7N7
 order: 1000
 status: current
-summary: The 21 LCM classes with their provisional group and wildland composite.
+summary: The 21 LCM classes with their provisional group and vegetation composite.
 paths:
   - R/lcm_classes.R
   - config/**
 ---
-A quick reference to the 21 UKCEH LCM classes (scheme `lcm2021_21class`, LCM 2017 onwards), with the class group each sits in and the narrowest wildland composite that includes it. Groups and composites follow the provisional grouping `provisional_v0` in `config/config.yml`; class names come from `lcm_class_table()` in `R/lcm_classes.R`. Both are provisional, since the wildland classes are not decided (see [RUI definition](../RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5")). Update this table when the grouping changes.
+A quick reference to the 21 UKCEH LCM classes (scheme `lcm2021_21class`, LCM 2017 onwards), with the class group each sits in and the smallest vegetation composite that includes it. Groups and composites follow the provisional grouping `provisional_v0` in `config/config.yml`; class names come from `lcm_class_table()` in `R/lcm_classes.R`. Both are provisional, since the vegetation classes are not decided (see [RUI definition](../RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5")). Update this table when the grouping changes.
 
-The composites are nested: Narrow is within Broad, which is within Broadest. "Narrow" in the last column means the class is in all three.
+The composites are nested: `veg_seminatural` is within `veg_grassland`, which is within `veg_all`. "Seminatural" in the last column means the class is in all three.
 
-| Code | Class | Group | Wildland from |
+| Code | Class | Group | Vegetation from |
 | --- | --- | --- | --- |
-| 1 | Deciduous woodland | deciduous_woodland | Narrow |
-| 2 | Coniferous woodland | coniferous_woodland | Narrow |
-| 3 | Arable | arable | Broadest |
-| 4 | Improved grassland | improved_grassland | Broad |
-| 5 | Neutral grassland | seminatural_grassland | Narrow |
-| 6 | Calcareous grassland | seminatural_grassland | Narrow |
-| 7 | Acid grassland | seminatural_grassland | Narrow |
-| 8 | Fen | wetland | Narrow |
-| 9 | Heather | heath | Narrow |
-| 10 | Heather grassland | heath | Narrow |
-| 11 | Bog | wetland | Narrow |
+| 1 | Deciduous woodland | deciduous_woodland | Seminatural |
+| 2 | Coniferous woodland | coniferous_woodland | Seminatural |
+| 3 | Arable | arable | All |
+| 4 | Improved grassland | improved_grassland | Grassland |
+| 5 | Neutral grassland | seminatural_grassland | Seminatural |
+| 6 | Calcareous grassland | seminatural_grassland | Seminatural |
+| 7 | Acid grassland | seminatural_grassland | Seminatural |
+| 8 | Fen | wetland | Seminatural |
+| 9 | Heather | heath | Seminatural |
+| 10 | Heather grassland | heath | Seminatural |
+| 11 | Bog | wetland | Seminatural |
 | 12 | Inland rock | bare_coastal | Never |
 | 13 | Saltwater | water | Never |
 | 14 | Freshwater | water | Never |
@@ -31,7 +31,7 @@ The composites are nested: Narrow is within Broad, which is within Broadest. "Na
 | 16 | Supralittoral sediment | bare_coastal | Never |
 | 17 | Littoral rock | bare_coastal | Never |
 | 18 | Littoral sediment | bare_coastal | Never |
-| 19 | Saltmarsh | wetland | Narrow |
+| 19 | Saltmarsh | wetland | Seminatural |
 | 20 | Urban | urban | Built |
 | 21 | Suburban | suburban | Built |
 

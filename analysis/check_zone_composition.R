@@ -89,6 +89,6 @@ composition |>
 cat("\nTen zones with the lowest mean probability:\n")
 composition |>
   arrange(mean_probability) |>
-  select(all_of(id_field), mean_probability, mean_purity, cmp_built, cmp_wildland_broad) |>
+  select(all_of(id_field), mean_probability, mean_purity, cmp_built, cmp_veg_grassland) |>
   head(10) |>
   print()

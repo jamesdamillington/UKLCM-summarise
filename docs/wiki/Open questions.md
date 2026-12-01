@@ -8,15 +8,17 @@ An index of the open questions marked across the wiki, grouped by page. Each que
 
 ## [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5")
 
-- Which LCM classes count as wildland
+- Which LCM classes count as vegetation
 - Which grassland classes (4 vs 5-7) are fire-relevant
-- Minimum wildland patch size, and whether urban parks should be excluded
 - Hierarchical subtype typology or single composite scale (leaning hierarchical)
-- Minimum wildland share (10%, 25%, 50%)
+- Minimum vegetation share (10%, 25%, 50%)
 - Minimum urban share, to keep remote moorland out
 - Adjacency across zones or within-zone co-occurrence only
 - Spatial arrangement metrics (landscapemetrics?)
-- Study-area edge effects
+- Spotting distances and ember-producing classes from the literature
+- Spotting distance by vegetation subtype (depends on typology)
+- LCM vector parcels through Environment Digimap; how parcel boundaries are made
+- Whether to test compute time on all of England first
 - Quantitative criteria for the FC sub-types (asked of Rob Gazzard)
 
 ## [Validation](Validation.md "id=01M8RE9855TFG4VYTWD7M9VMQ9")
@@ -25,6 +27,7 @@ An index of the open questions marked across the wiki, grouped by page. Each que
 - Spatial CV block unit: county or FRS area
 - Which multiple-testing correction, and whether a held-out set is also needed
 - Satellite burned area as an independent check
+- Pruning or structuring the parameter sweep (324+ combinations for one measure)
 
 ## [Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ")
 
@@ -35,3 +38,6 @@ An index of the open questions marked across the wiki, grouped by page. Each que
 - IRS: damage-area bands vs the 1 ha criterion
 - IRS: vegetation filter on OUTDOOR_LOCATION_TYPE and PropertyType
 - LFB: AddressQualifier precision for outdoor fires
+- Is OS Open UPRN affected by the AddressBase end of life
+- Is OS NGD Built Address available through Digimap
+- Archived Open UPRN releases for Phase 2 fire years

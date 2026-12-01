@@ -33,9 +33,14 @@ England LSOA 2021 polygons, keyed on `LSOA21CD`. They are the reporting unit, no
 
 Census 2021 and IMD profile who lives in each RUI sub-type (RQ3) and act as ignition-pressure covariates in [Validation](Validation.md "id=01M8RE9855TFG4VYTWD7M9VMQ9"). [Socioeconomic variables are used for exposure profiling and as ignition-pressure covariates only; predicting the RUI from demographics is out of scope.]{decided by="James Millington"} Not yet in the pipeline.
 
+[Structures (address points) come from OS Open UPRN, kept separate from LCM built land; residential counts for exposure come from Census 2021 households by Output Area, placed into sub-types by each Output Area's share of UPRNs; residential classification is an optional join from OS NGD Built Address.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="LCM built pixels only; building footprints; AddressBase"} At 25 m LCM misses single houses and farmsteads, which define the isolated interface and much of intermix. AddressBase was ruled out because it reaches end of life on 29 November 2027; its stated replacement, the OS NGD Royal Mail Address feature type, has no classification, and OS points to the NGD Built Address feature type for that ([OS end-of-life notice](https://docs.os.uk/os-downloads/resources/product-resources/end-of-life-product-notices/end-of-life-notice-addressbase "cite"), checked 2026-12-01) [JM](https://console.nimbalyst.com/app/cite/claude-code/5507fa29-7aa2-4235-83cd-1ec93207c4b2/prompt/00741ddd-af4a-4e28-b3f4-9744f9456dc9 "by='James Millington' email=james.millington@kcl.ac.uk at=2026-12-01T10:06:13.335Z quote='This webpage indicates that AddressBase will reach end-of-life in 12 months time https://docs.os.uk/os-downloads/resources/product-resources/end-of-life-product-notices/end-of-life-notice-addressbase  How does that influence your recommendation?'"). Open UPRN as downloaded is a current snapshot, so it includes buildings put up after the 2013-2023 fires; the snapshot date is to be recorded in config.
+
+- [Is OS Open UPRN affected by the AddressBase end of life? The notice does not mention it.]{open by="James Millington" email=james.millington@kcl.ac.uk}
+- [Is OS NGD Built Address available for academic use through Digimap?]{open by="James Millington" email=james.millington@kcl.ac.uk}
+- [Can archived Open UPRN releases be obtained to match fire years in Phase 2?]{open by="James Millington" email=james.millington@kcl.ac.uk}
+
 Candidate supporting data, not yet adopted:
 
-- [OS Open UPRN](https://www.ordnancesurvey.co.uk/products/os-open-uprn "cite"): address points for address counts by sub-type (no use classification).
 - [ONS Built Up Areas 2022](https://www.data.gov.uk/dataset/46fff29c-7836-4082-9495-99e87476d402/built-up-areas-december-2022-boundaries-gb-bgg "cite"): an alternative urban edge to LCM 20/21.
 - OS Open Greenspace: a possible split of improved grassland into amenity and agricultural, kept as a sensitivity test.
 

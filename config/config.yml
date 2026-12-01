@@ -11,7 +11,7 @@ paths:
   derived_dir: data/derived   # intermediate rasters (gitignored with data/)
   output_dir: outputs         # zone-level tables
 
-# Known fire sites, used for visual checks of candidate wildland definitions
+# Known fire sites, used for visual checks of candidate vegetation definitions
 # (analysis/map_composites.R). Not a validation dataset: approximate
 # start/centre points only, no burned-area perimeters.
 # Coordinates are WGS84 decimal degrees (EPSG:4326), converted from DMS
@@ -44,13 +44,16 @@ runs:
     zone_id_field: LSOA21CD
     class_grouping: provisional_v0
 
-# Class groupings - PROVISIONAL (wildland classes not yet decided).
+# Class groupings - PROVISIONAL (vegetation classes not yet decided).
 #
 # class_groups must partition the 21 LCM classes (each class in exactly one
 # group) so that group fractions sum to 1 per zone.
 #
 # composite_groups combine class_groups into candidate definitions, so that
-# alternative wildland definitions can be compared from one zonal extraction.
+# alternative vegetation definitions can be compared from one zonal extraction.
+# "Vegetation" = non-built land treated as potential vegetation fuel (see
+# GLOSSARY.md); "wildland" is avoided because arable and improved grassland
+# are managed land.
 class_groupings:
   provisional_v0:
     class_groups:
@@ -70,11 +73,11 @@ class_groupings:
     composite_groups:
       built: [urban, suburban]
       woodland: [deciduous_woodland, coniferous_woodland]
-      # Narrow: semi-natural vegetation only; closest to Schug et al. "wildland vegetation".
-      wildland_narrow: [deciduous_woodland, coniferous_woodland, seminatural_grassland, heath, wetland]
-      # Broad: adds improved grassland, since UK urban-edge fires can start in parks
+      # Semi-natural vegetation only; closest to Schug et al. "wildland vegetation".
+      veg_seminatural: [deciduous_woodland, coniferous_woodland, seminatural_grassland, heath, wetland]
+      # Adds improved grassland, since UK urban-edge fires can start in parks
       # and amenity grassland (e.g. Dagenham 2022). How LCM classes park grassland
       # (improved vs neutral) is uncertain and worth checking against known sites.
-      wildland_broad: [deciduous_woodland, coniferous_woodland, seminatural_grassland, heath, wetland, improved_grassland]
-      # Broadest: adds arable (standing crops and stubble in drought summers).
-      wildland_broadest: [deciduous_woodland, coniferous_woodland, seminatural_grassland, heath, wetland, improved_grassland, arable]
+      veg_grassland: [deciduous_woodland, coniferous_woodland, seminatural_grassland, heath, wetland, improved_grassland]
+      # Adds arable (standing crops and stubble in drought summers): all vegetated land.
+      veg_all: [deciduous_woodland, coniferous_woodland, seminatural_grassland, heath, wetland, improved_grassland, arable]

@@ -8,8 +8,8 @@
 # To build a run other than the config's default_run:
 #   Sys.setenv(UKLCM_RUN = "run_name"); targets::tar_make()
 #
-# Current stage: aspatial composition of each zone. Pixel-level neighbourhood
-# measures (wildland share within a radius, distance to large patches) will be
+# Current stage: aspatial composition of each zone. Neighbourhood
+# measures (vegetation share within a radius, distance to large patches) will be
 # added later as further targets computed wall-to-wall, then summarised to zones.
 
 library(targets)

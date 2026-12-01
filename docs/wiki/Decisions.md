@@ -8,6 +8,19 @@ An index of the decisions marked across the wiki, newest first. Each decision li
 
 ## Dated
 
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), reach = surface spread around water (d) or spotting from ember-producing vegetation (S)
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), focal share excludes NoData, keeps water
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), 5 km buffered clip for edge effects, edge flag as fallback
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), 8-neighbour patches
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), masks from class band only; confidence as a diagnostic
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), first masks and the `neighbourhood:` config section
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), vegetation patch size never excludes vegetation; area and enclosure for sub-types
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), edge length from raster cell sides, calibrated once against vector parcels
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), long-format zone summaries with explicit zeros
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), "vegetation" replaces "wildland"; composites renamed veg_seminatural, veg_grassland, veg_all
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), urban edge is settlement against vegetation, per composite
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), minimum settlement size is a sweep parameter (0, 1, 5, 25 ha), not a mask filter
+- 2026-12-01, decided: [Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ"), structures from OS Open UPRN; Census 2021 households for residential counts; no AddressBase
 - 2026-12-01, decided: [Overview](Overview.md "id=01M8RE9GB6K98HBZERW81STD40"), R stack is terra, sf, exactextractr, dplyr and ggplot2
 - 2026-12-01, decided: [Overview](Overview.md "id=01M8RE9GB6K98HBZERW81STD40"), LSOA 2021 zones; Phase 1 London and surrounding counties, Phase 2 England
 - 2026-12-01, decided: [Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ"), LCM 2022 throughout Phase 1 (known limitation), year-matched LCM in Phase 2

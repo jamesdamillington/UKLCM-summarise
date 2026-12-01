@@ -46,7 +46,7 @@ validate_class_groups <- function(class_groups, class_codes) {
 }
 
 # Convert composite_groups (named list of class group names) into class codes.
-# Unlike class_groups, composites may overlap (e.g. nested wildland definitions).
+# Unlike class_groups, composites may overlap (e.g. nested vegetation composites).
 expand_composite_groups <- function(composite_groups, class_groups) {
   composite_groups |>
     purrr::map(\(group_names) {
