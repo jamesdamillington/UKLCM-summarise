@@ -5,9 +5,12 @@
 # Conventions shared by every function here:
 #   - Masks hold 1 (cell in the set), 0 (other valid cell) or NA (NoData).
 #   - Distances are in CRS units (metres on British National Grid).
-#   - In distance outputs, NA means NoData (or a barrier cell); Inf means a
-#     valid cell from which no target cell can be reached. Inf keeps a test
-#     such as "distance <= d" FALSE instead of propagating NA to summaries.
+#   - In distance outputs, NA means NoData and nothing else; Inf means a valid
+#     cell that no target can reach (including barrier cells themselves).
+#     Inf keeps a test such as "distance <= d" FALSE instead of propagating
+#     NA (NA | FALSE is NA in terra), so combined rules stay TRUE/FALSE on
+#     every valid cell. Excluding water from a summary is then an explicit
+#     step using the water mask, not a side effect of NA coding.
 
 # Mask of cells whose class is in class_codes.
 #
@@ -38,9 +41,13 @@ class_mask <- function(class_raster, class_codes, name = "mask") {
 # cells (8 directions). On open ground this overestimates straight-line
 # distance by up to about 8% (e.g. 60.4 m instead of 55.9 m for a cell two
 # across and one up at 25 m); the cost of routing around barriers.
+# Known limitation: the surface test is therefore slightly stricter than its
+# nominal d. Accepted and reported as a limitation (2026-12-01; see
+# docs/wiki/RUI definition.md, "Neighbourhood stage").
 #
-# Returns distances on valid cells; NA on NoData and barrier cells; Inf on
-# valid cells cut off from every target (e.g. enclosed by water).
+# Returns distances on valid cells; NA on NoData; Inf on barrier cells
+# (surface fire cannot enter them) and on valid cells cut off from every
+# target (e.g. enclosed by water).
 surface_distance <- function(target_mask, barrier_mask, name = "surface_distance") {
   if (!terra::compareGeom(target_mask, barrier_mask, stopOnError = FALSE)) {
     stop("target_mask and barrier_mask must share the same grid.")
@@ -53,9 +60,9 @@ surface_distance <- function(target_mask, barrier_mask, name = "surface_distance
   travel <- terra::ifel(is_target == 1, 0, terra::ifel(is_barrier == 1, NA, 1))
 
   # gridDist warns and returns NaN everywhere when there is no target.
+  # Barrier cells come back NA, which finish_distance() turns into Inf.
   distance <- suppressWarnings(terra::gridDist(travel, target = 0))
-  finish_distance(distance, valid = target_mask, exclude = is_barrier == 1 & is_target == 0,
-                  name = name)
+  finish_distance(distance, valid = target_mask, name = name)
 }
 
 # Straight-line distance from each valid cell to the nearest target cell,
@@ -68,17 +75,14 @@ straight_distance <- function(target_mask, name = "straight_distance") {
   # every non-target cell (including NoData) is set to NA here.
   targets_only <- terra::ifel(target_mask == 1, 1, NA)
   distance <- terra::distance(targets_only)
-  finish_distance(distance, valid = target_mask, exclude = NULL, name = name)
+  finish_distance(distance, valid = target_mask, name = name)
 }
 
-# Shared clean-up for distance layers: NaN (unreachable, or no target at all)
-# becomes Inf, then NoData and any excluded cells become NA.
-finish_distance <- function(distance, valid, exclude, name) {
+# Shared clean-up for distance layers: NA/NaN (barrier, unreachable, or no
+# target at all) becomes Inf, then NoData cells become NA.
+finish_distance <- function(distance, valid, name) {
   distance <- terra::ifel(is.na(distance), Inf, distance) |>
     terra::mask(valid)
-  if (!is.null(exclude)) {
-    distance <- terra::mask(distance, exclude, maskvalues = 1)
-  }
   names(distance) <- name
   distance
 }

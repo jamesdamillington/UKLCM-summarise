@@ -82,8 +82,8 @@ test_that("surface_distance routes around water that straight_distance crosses",
   expect_equal(straight[1, 4], 75)
   expect_gt(surface[1, 4], straight[1, 4])
   expect_true(is.finite(surface[1, 4]))
-  # Water cells themselves are NA (barrier), not a distance.
-  expect_true(all(is.na(surface[1:2, 3])))
+  # Water cells are Inf: surface fire cannot reach them. NA is kept for NoData.
+  expect_equal(surface[1:2, 3], c(Inf, Inf))
   # The bottom row is open, so distances there match straight-line distance.
   expect_equal(surface[3, ], straight[3, ])
 })
@@ -101,6 +101,19 @@ test_that("surface_distance treats NoData as passable, not as a barrier", {
   # Straight across the NoData strip along the top row: 3 cells of 25 m.
   expect_equal(surface[1, 4], 75)
   expect_true(all(is.na(surface[1:2, 3])))
+})
+
+test_that("a surface-or-spotting reach rule is TRUE/FALSE on water, never NA", {
+  classes <- raster_from_matrix(water_with_gap)
+  vegetation <- class_mask(classes, 1)
+  water <- class_mask(classes, 13)
+
+  # Thresholds chosen so that no water cell passes the surface test and only
+  # some pass the spotting test: with NA on water, NA | FALSE would give NA.
+  reach <- surface_distance(vegetation, water) <= 0 |
+    straight_distance(vegetation) <= 25
+
+  expect_false(anyNA(as_grid(reach)))
 })
 
 test_that("surface_distance is Inf for valid cells enclosed by water", {

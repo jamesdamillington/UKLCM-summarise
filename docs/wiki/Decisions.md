@@ -8,6 +8,8 @@ An index of the decisions marked across the wiki, newest first. Each decision li
 
 ## Dated
 
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), surface-distance overestimate (up to ~8%, gridDist paths) accepted as a limitation
+- 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), distance layers: NA = NoData only; barrier and unreachable cells = Inf
 - 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), reach = surface spread around water (d) or spotting from ember-producing vegetation (S)
 - 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), focal share excludes NoData, keeps water
 - 2026-12-01, decided: [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), 5 km buffered clip for edge effects, edge flag as fallback
