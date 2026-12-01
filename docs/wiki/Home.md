@@ -14,7 +14,7 @@ A record of methods decisions and open questions for a solo research project on 
 
 ## Where things stand (2026-12-01)
 
-Phase 1 (Greater London and surrounding counties, LCM 2022) has a tested zone-composition stage. The neighbourhood stage was designed on 2026-12-01 (masks, surface-spread and spotting distances, focal vegetation share, patches, edge length, long-format zone summaries); building it starts with `R/neighbourhood.R`. Terms are defined in `GLOSSARY.md`.
+Phase 1 (Greater London and surrounding counties, LCM 2022) has a tested zone-composition stage. The neighbourhood stage was designed on 2026-12-01 (masks, surface-spread and spotting distances, focal vegetation share, patches, edge length, long-format zone summaries). Masks and the surface-spread and straight-line distances are built and tested in `R/neighbourhood.R`, but not yet run in the pipeline; next is wiring them into `_targets.R`, then patches, focal share, edge length and zone summaries one file at a time. Terms are defined in `GLOSSARY.md`.
 
 ## Recent decisions
 

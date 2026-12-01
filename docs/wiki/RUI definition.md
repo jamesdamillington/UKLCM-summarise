@@ -71,6 +71,8 @@ The neighbourhood stage computes neighbourhood measures (see `GLOSSARY.md`) wall
 5. Urban edge length.
 6. Zone summaries.
 
+Steps 1 and 3 are implemented in `R/neighbourhood.R` (2026-12-01) and not yet run in the pipeline. Surface-spread distance follows 8-direction paths between cells, so on open ground it overestimates straight-line distance by up to about 8%; candidate values of d should be read with that in mind.
+
 [Masks are built from the LCM class band only; probability and purity are summarised within the interface as a diagnostic.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="masking low-confidence pixels; weighting focal shares by probability"} Fringe parcels are often mixed and low in purity, so masking them would remove the interface preferentially. Probability and purity are per parcel, not per pixel.
 
 [Patches use 8-neighbour connectivity for both settlement and vegetation, as a function argument that is not swept.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="4-neighbour"} This matches the landscapemetrics default; ribbon development is left to a later shape measure rather than to connectivity.
