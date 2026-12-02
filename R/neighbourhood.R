@@ -48,7 +48,7 @@ class_mask <- function(class_raster, class_codes, name = "mask") {
 #
 # Returns distances on valid cells; NA on NoData; Inf on barrier cells
 # (surface fire cannot enter them) and on valid cells cut off from every
-# target (e.g. enclosed by water or mudflats).
+# target (e.g. enclosed by water, rock or sediment).
 surface_distance <- function(target_mask, barrier_mask, name = "surface_distance") {
   if (!terra::compareGeom(target_mask, barrier_mask, stopOnError = FALSE)) {
     stop("target_mask and barrier_mask must share the same grid.")

@@ -69,7 +69,7 @@ One row of six 25 m cells, run through the functions on 2026-12-02 (terra 1.9.50
 
 - C is water, so surface spread cannot enter it (Inf), but embers can cross it (50 m).
 - D and F are valid cells that surface spread cannot reach in this one-row strip, because water blocks the only route, so they are Inf, not NA.
-- E is NoData. It is passable inside `travel` (1), yet comes out NA in both layers, because NA in an output means NoData only.
+- E is NoData. It is passable inside `travel` (1), yet comes out NA in both layers, because NA in an output means NoData only. This will change once the 5 km buffered clip exists: NoData then becomes a barrier (NA in `travel`), while the outputs keep NA for NoData ([RUI definition](../RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"), decided 2026-12-02).
 
 ## Why Inf and not NA
 
