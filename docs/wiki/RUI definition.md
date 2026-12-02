@@ -97,8 +97,14 @@ Steps 1 and 3 are implemented in `R/neighbourhood.R` and run in the pipeline (20
 
 Swept: the ember-producing set and S (50, 100, 200 m). Both are placeholders pending a literature check. [The ember sets cross deciduous woodland with heath and bog: conifer, woodland (conifer and deciduous), conifer with heath_bog, and woodland with heath_bog.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-02 over="conifer, woodland, woodland plus heath"} Deciduous woodland stays in because, by BAP definition, dense scrub (under 5 m, over 30% cover) is Broadleaved woodland, so class 1 is where LCM holds dense gorse; the paired sets test whether adding it helps, with and without heath. This raises the reach combinations from 324 to 432.
 
-- [What spotting distances and ember-producing classes does the UK and international literature support?]{open by="James Millington" email=james.millington@kcl.ac.uk}
+- [What spotting distances and ember-producing classes does the UK and international literature support?]{open by="James Millington" email=james.millington@kcl.ac.uk} James is asking Tom Smith (LSE) and Francesco Restuccia (KCL) about ember-producing vegetation types, a minimum source patch size and spotting distances (2026-12-02). Until they reply, development continues with surface-spread-only definitions; the spotting layers stay in the pipeline but are not used.
 - [Should spotting distance vary by vegetation subtype? This depends on the hierarchical typology question.]{open by="James Millington" email=james.millington@kcl.ac.uk}
+
+Phase 1 simplifications, decided by James Millington on 2026-12-02 in a Claude Code session:
+
+- [Ember production is all or nothing by class: no weighting by vegetation density, height or fuel load in Phase 1.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-02 over="weighting ember sources with additional fuel data"}
+- [Spotting distance S is a fixed radius, independent of wind, slope and weather; RUI fires in the UK are assumed to happen in summer drought, as recent ones have.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-02 over="direction- or weather-dependent spotting"} Land cover is likewise fixed through the year (LCM 2022), with no seasonal change in ember production.
+- [Every built cell is a potential receiver of embers; the characteristics of receiving structures are left to later work (e.g. if UrbanFLAME is funded).]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-02 over="distinguishing structures and their vulnerability now"}
 
 Known limitation: LCM has no gorse or scrub class. Only dwarf gorse (*Ulex minor*) is named in the heath definition; dense common gorse belongs to Broadleaved woodland (class 1) by definition, and the heath notes say gorse can dominate the shrub layer of mapped heath, so gorse is spread across classes 1, 9, 10 and 7 and cannot be isolated.
 
