@@ -28,11 +28,6 @@ tar_source("R")
 selected_run <- Sys.getenv("RUI_RUN", unset = "") |>
   (\(x) if (x == "") NULL else x)()
 
-# Where a run's derived neighbourhood rasters are written.
-neighbourhood_path <- function(run_config, file_name) {
-  file.path(run_config$derived_dir, run_config$run_name, "neighbourhood", file_name)
-}
-
 list(
   # ---- Configuration ---------------------------------------------------------
   tar_target(config_file, "config/config.yml", format = "file"),
@@ -53,15 +48,20 @@ list(
   # For the shapefile only the .shp is tracked; edits to sidecar files alone
   # (.dbf, .prj) will not trigger a rebuild.
   tar_target(lcm_source_file, run_config$lcm_path, format = "file"),
+
+  # Output folders as their own targets. A target that used run_config
+  # directly would rerun whenever any setting in it changed; these strings
+  # change only if derived_dir or run_name do, so downstream steps are not
+  # invalidated by unrelated config edits.
+  tar_target(run_derived_dir, file.path(run_config$derived_dir, run_config$run_name)),
+  tar_target(neighbourhood_dir, file.path(run_derived_dir, "neighbourhood")),
   tar_target(zones_source_file, run_config$zones_path, format = "file"),
 
   # One-off conversion of the strip-organised source raster to a tiled copy.
   tar_target(
     lcm_file,
     read_lcm(lcm_source_file) |>
-      write_tiled_raster(
-        file.path(run_config$derived_dir, run_config$run_name, "lcm_tiled.tif")
-      ),
+      write_tiled_raster(file.path(run_derived_dir, "lcm_tiled.tif")),
     format = "file"
   ),
   tar_target(zones, read_zones(zones_source_file, zone_id_field)),
@@ -99,32 +99,40 @@ list(
   # Wall-to-wall per-cell layers, one multi-layer GeoTIFF per target with
   # layers named after the class set. Split so that editing ember sets does
   # not rerun the (slow) surface distances, and vice versa.
+  # neighbourhood_sets reruns on any config change (it reads run_config), but
+  # it is cheap. Each mask then depends on its own slice, so editing ember
+  # sets leaves the base and vegetation masks, and so the surface distances,
+  # untouched: a target whose value is unchanged does not invalidate the
+  # steps that use it.
   tar_target(
     neighbourhood_sets,
     run_config$neighbourhood |>
       neighbourhood_class_sets(class_groups, composite_groups)
   ),
+  tar_target(base_sets, neighbourhood_sets[c("built", "barrier")]),
+  tar_target(vegetation_sets, neighbourhood_sets$vegetation),
+  tar_target(ember_sets, neighbourhood_sets$ember),
   # Masks are 0/1 with NoData, so 255 (not 0) is the file's NoData value.
   tar_target(
     base_mask_file,
     read_lcm(lcm_file)[["class"]] |>
-      class_masks(neighbourhood_sets[c("built", "barrier")]) |>
-      write_tiled_raster(neighbourhood_path(run_config, "masks_base.tif"), NAflag = 255),
+      class_masks(base_sets) |>
+      write_tiled_raster(file.path(neighbourhood_dir, "masks_base.tif"), NAflag = 255),
     format = "file"
   ),
   tar_target(
     vegetation_mask_file,
     read_lcm(lcm_file)[["class"]] |>
-      class_masks(neighbourhood_sets$vegetation) |>
-      write_tiled_raster(neighbourhood_path(run_config, "masks_vegetation.tif"),
+      class_masks(vegetation_sets) |>
+      write_tiled_raster(file.path(neighbourhood_dir, "masks_vegetation.tif"),
                          NAflag = 255),
     format = "file"
   ),
   tar_target(
     ember_mask_file,
     read_lcm(lcm_file)[["class"]] |>
-      class_masks(neighbourhood_sets$ember) |>
-      write_tiled_raster(neighbourhood_path(run_config, "masks_ember.tif"), NAflag = 255),
+      class_masks(ember_sets) |>
+      write_tiled_raster(file.path(neighbourhood_dir, "masks_ember.tif"), NAflag = 255),
     format = "file"
   ),
   # Surface-spread distance (m) to each vegetation composite, around barriers
@@ -133,7 +141,7 @@ list(
     vegetation_surface_distance_file,
     terra::rast(vegetation_mask_file) |>
       surface_distances(barrier_mask = terra::rast(base_mask_file)[["barrier"]]) |>
-      write_tiled_raster(neighbourhood_path(run_config, "surface_distance_vegetation.tif"),
+      write_tiled_raster(file.path(neighbourhood_dir, "surface_distance_vegetation.tif"),
                          datatype = "FLT4S", NAflag = NA),
     format = "file"
   ),
@@ -142,7 +150,7 @@ list(
     ember_straight_distance_file,
     terra::rast(ember_mask_file) |>
       straight_distances() |>
-      write_tiled_raster(neighbourhood_path(run_config, "straight_distance_ember.tif"),
+      write_tiled_raster(file.path(neighbourhood_dir, "straight_distance_ember.tif"),
                          datatype = "FLT4S", NAflag = NA),
     format = "file"
   ),
