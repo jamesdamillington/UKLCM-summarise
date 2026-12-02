@@ -18,6 +18,7 @@ Phase 1 (Greater London and surrounding counties, LCM 2022) has a tested zone-co
 
 ## Recent decisions
 
+- 2026-12-02: rock and sediment classes (LCM 12, 15-18) are barriers to surface spread, like water ([RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"))
 - 2026-12-02: classes regrouped from LCM2022 definitions (acid grassland with bracken separate; heath and bog together); ember sets cross deciduous woodland with heath_bog ([RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"))
 - 2026-12-02: LCM built classes used as they are; OS data for vegetation inside 20/21 left to a later iteration ([Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ"))
 - 2026-12-01: "vegetation" replaces "wildland"; composites are `veg_seminatural`, `veg_grassland`, `veg_all` ([RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"))

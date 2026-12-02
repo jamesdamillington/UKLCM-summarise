@@ -108,7 +108,7 @@ list(
   tar_target(
     base_mask_file,
     read_lcm(lcm_file)[["class"]] |>
-      class_masks(neighbourhood_sets[c("built", "water")]) |>
+      class_masks(neighbourhood_sets[c("built", "barrier")]) |>
       write_tiled_raster(neighbourhood_path(run_config, "masks_base.tif"), NAflag = 255),
     format = "file"
   ),
@@ -127,11 +127,12 @@ list(
       write_tiled_raster(neighbourhood_path(run_config, "masks_ember.tif"), NAflag = 255),
     format = "file"
   ),
-  # Surface-spread distance (m) to each vegetation composite, around water.
+  # Surface-spread distance (m) to each vegetation composite, around barriers
+  # (water, rock and sediment).
   tar_target(
     vegetation_surface_distance_file,
     terra::rast(vegetation_mask_file) |>
-      surface_distances(barrier_mask = terra::rast(base_mask_file)[["water"]]) |>
+      surface_distances(barrier_mask = terra::rast(base_mask_file)[["barrier"]]) |>
       write_tiled_raster(neighbourhood_path(run_config, "surface_distance_vegetation.tif"),
                          datatype = "FLT4S", NAflag = NA),
     format = "file"

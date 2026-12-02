@@ -47,9 +47,9 @@ The two internal rasters are where the codes change meaning:
 
 ## Worked example
 
-One row of six 25 m cells, run through the functions on 2026-12-02 (terra 1.9.50). Targets are the vegetation cell A; the barrier is the water cell C.
+One row of six 25 m cells, run through the functions on 2026-12-02 (terra 1.9.50). Targets are the vegetation cell A; the barrier is the water cell C (the barrier mask also holds rock and sediment, 12 and 15-18).
 
-| Cell | Land cover | Vegetation mask | Water mask |
+| Cell | Land cover | Vegetation mask | Barrier mask |
 | --- | --- | --- | --- |
 | A | Improved grassland (4) | 1 | 0 |
 | B | Urban (20) | 0 | 0 |
@@ -73,4 +73,4 @@ One row of six 25 m cells, run through the functions on 2026-12-02 (terra 1.9.50
 
 ## Why Inf and not NA
 
-The reach rule combines the two layers: `surface <= d | straight <= S`. With d = 100 m and S = 100 m, cell D gives `Inf <= 100 | 75 <= 100`, which is FALSE | TRUE = TRUE. Had D been NA, terra would give NA | TRUE = TRUE but NA | FALSE = NA, so results would depend on how each summary handled NA. With Inf, the rule is TRUE or FALSE on every valid cell and NA only on NoData. Leaving water out of a zone summary is a separate, explicit step using the water mask.
+The reach rule combines the two layers: `surface <= d | straight <= S`. With d = 100 m and S = 100 m, cell D gives `Inf <= 100 | 75 <= 100`, which is FALSE | TRUE = TRUE. Had D been NA, terra would give NA | TRUE = TRUE but NA | FALSE = NA, so results would depend on how each summary handled NA. With Inf, the rule is TRUE or FALSE on every valid cell and NA only on NoData. Leaving water out of a zone summary is a separate, explicit step using the barrier mask.

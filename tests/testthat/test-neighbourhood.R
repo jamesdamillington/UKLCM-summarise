@@ -142,10 +142,10 @@ test_that("surface_distance rejects masks on different grids", {
 test_neighbourhood_config <- list(
   built_composite = "built",
   vegetation_composites = c("veg_a", "veg_b"),
-  water_groups = c("fresh", "salt"),
+  barrier_groups = c("fresh", "salt", "mud"),
   ember_sets = list(trees = "wood", trees_heath = c("wood", "heath"))
 )
-test_class_groups <- list(wood = 1, heath = 9, fresh = 14, salt = 13, urban = 20)
+test_class_groups <- list(wood = 1, heath = 9, fresh = 14, salt = 13, mud = 18, urban = 20)
 test_composite_groups <- list(built = 20, veg_a = 1, veg_b = c(1, 9))
 
 test_that("neighbourhood_class_sets resolves config names to class codes", {
@@ -154,7 +154,7 @@ test_that("neighbourhood_class_sets resolves config names to class codes", {
   )
 
   expect_equal(sets$built, 20)
-  expect_equal(sets$water, c(13, 14))
+  expect_equal(sets$barrier, c(13, 14, 18))
   expect_equal(sets$vegetation, list(veg_a = 1, veg_b = c(1, 9)))
   expect_equal(sets$ember, list(trees = 1, trees_heath = c(1, 9)))
 })
@@ -163,7 +163,7 @@ test_that("neighbourhood_class_sets errors on unknown names", {
   bad_composite <- test_neighbourhood_config
   bad_composite$vegetation_composites <- "veg_z"
   bad_group <- test_neighbourhood_config
-  bad_group$water_groups <- "lake"
+  bad_group$barrier_groups <- "lake"
 
   expect_error(
     neighbourhood_class_sets(bad_composite, test_class_groups, test_composite_groups),

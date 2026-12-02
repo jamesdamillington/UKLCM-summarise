@@ -10,7 +10,7 @@
 #     Inf keeps a test such as "distance <= d" FALSE instead of propagating
 #     NA (NA | FALSE is NA in terra), so combined rules stay TRUE/FALSE on
 #     every valid cell. Excluding water from a summary is then an explicit
-#     step using the water mask, not a side effect of NA coding.
+#     step using the barrier mask, not a side effect of NA coding.
 
 # Mask of cells whose class is in class_codes.
 #
@@ -31,7 +31,8 @@ class_mask <- function(class_raster, class_codes, name = "mask") {
 }
 
 # Distance from each valid cell to the nearest target cell, travelling around
-# barrier cells (surface spread: fire on the ground cannot cross water).
+# barrier cells (surface spread: fire on the ground cannot cross water, rock
+# or bare sediment).
 #
 # target_mask and barrier_mask are masks as returned by class_mask() on the
 # same grid. NoData cells are passable: NoData is not evidence of a barrier.
@@ -47,7 +48,7 @@ class_mask <- function(class_raster, class_codes, name = "mask") {
 #
 # Returns distances on valid cells; NA on NoData; Inf on barrier cells
 # (surface fire cannot enter them) and on valid cells cut off from every
-# target (e.g. enclosed by water).
+# target (e.g. enclosed by water or mudflats).
 surface_distance <- function(target_mask, barrier_mask, name = "surface_distance") {
   if (!terra::compareGeom(target_mask, barrier_mask, stopOnError = FALSE)) {
     stop("target_mask and barrier_mask must share the same grid.")
@@ -101,7 +102,7 @@ finish_distance <- function(distance, valid, name) {
 #
 # Returns a list:
 #   built      - class codes of the built composite
-#   water      - class codes of all water groups combined
+#   barrier    - class codes of all barrier groups combined (water, rock, sediment)
 #   vegetation - named list, one entry per vegetation composite
 #   ember      - named list, one entry per ember-producing set
 neighbourhood_class_sets <- function(neighbourhood, class_groups, composite_groups) {
@@ -112,7 +113,7 @@ neighbourhood_class_sets <- function(neighbourhood, class_groups, composite_grou
   }
 
   # expand_composite_groups() checks the group names and combines their codes.
-  list(water = neighbourhood$water_groups) |>
+  list(barrier = neighbourhood$barrier_groups) |>
     expand_composite_groups(class_groups) |>
     c(list(
       built = composite_groups[[neighbourhood$built_composite]],

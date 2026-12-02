@@ -113,7 +113,7 @@ write_test_config <- function() {
         composite_groups = list(ab = c("a", "b"))
       )
     ),
-    neighbourhood = list(water_groups = "b", reach_distance_m = c(75L, 100L))
+    neighbourhood = list(barrier_groups = "b", reach_distance_m = c(75L, 100L))
   ) |>
     yaml::write_yaml(path)
   path
@@ -162,6 +162,6 @@ test_that("the project config's neighbourhood settings name known groups and com
 
   expect_true(settings$built_composite %in% names(config$composite_groups))
   expect_true(all(settings$vegetation_composites %in% names(config$composite_groups)))
-  expect_true(all(settings$water_groups %in% names(config$class_groups)))
+  expect_true(all(settings$barrier_groups %in% names(config$class_groups)))
   expect_true(all(unlist(settings$ember_sets) %in% names(config$class_groups)))
 })

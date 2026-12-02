@@ -61,3 +61,6 @@ _targets/
 
 # pipeline outputs (regenerate with targets::tar_make())
 /outputs/
+
+# QGIS projects and layer styles (local, machine-specific)
+/qgis/

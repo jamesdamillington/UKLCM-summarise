@@ -76,7 +76,10 @@ class_groupings:
       heath_bog: [9, 10, 11]
       wetland: [8, 19]                   # fen/marsh/swamp, saltmarsh
       water: [13, 14]                    # saltwater, freshwater
-      bare_coastal: [12, 15, 16, 17, 18] # inland rock, supralittoral/littoral rock and sediment
+      # Inland rock, supralittoral rock and sediment, littoral rock and
+      # sediment. All are barriers to surface spread (neighbourhood:
+      # barrier_groups).
+      bare_coastal: [12, 15, 16, 17, 18]
       urban: [20]
       suburban: [21]
     composite_groups:
@@ -104,9 +107,13 @@ neighbourhood:
   built_composite: built
   # Composites for which vegetation masks and all vegetation layers are built.
   vegetation_composites: [veg_seminatural, veg_grassland, veg_all]
-  # Class groups treated as water: a barrier to surface spread, but not to
-  # spotting. NoData is never a barrier.
-  water_groups: [water]
+  # Class groups that are a barrier to surface spread, but not to spotting:
+  # water and all rock and sediment classes (12, 15-18). Left passable,
+  # intertidal sediment gave Southend Pier a 7.1 km route across mudflats to
+  # saltmarsh (2026-12-02). Caveat: supralittoral sediment (16) includes sand
+  # dunes and inland rock (12) includes quarries and spoil, both of which can
+  # carry some vegetation. NoData is never a barrier.
+  barrier_groups: [water, bare_coastal]
   # Ember-producing vegetation sets (sweep), as lists of class groups.
   # PROVISIONAL: placeholders pending a literature check. LCM has no gorse or
   # scrub class: dense scrub (<5 m, >30% cover) is Broadleaved woodland by BAP

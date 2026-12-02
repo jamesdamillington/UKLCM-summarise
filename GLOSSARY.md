@@ -29,7 +29,7 @@ _Avoid_: building, property, dwelling (unless residential classification is appl
 ### Interface
 
 **Surface spread**:
-Fire moving through contiguous vegetation on the ground. Mapped water is a barrier to it; NoData is not.
+Fire moving through contiguous vegetation on the ground. Mapped water, rock and sediment (LCM 12-18) are barriers to it; NoData is not.
 _Avoid_: fire spread (alone)
 
 **Spotting**:
