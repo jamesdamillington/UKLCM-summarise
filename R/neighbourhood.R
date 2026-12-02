@@ -55,8 +55,11 @@ surface_distance <- function(target_mask, barrier_mask, name = "surface_distance
   is_target <- terra::ifel(is.na(target_mask), 0, target_mask)
   is_barrier <- terra::ifel(is.na(barrier_mask), 0, barrier_mask)
 
-  # gridDist codes: 0 = target, any other value = passable, NA = impassable.
-  # Built from scratch so that NoData cells (NA in the masks) become passable.
+  # Input coding for gridDist only (not the returned layer): 0 = target, any
+  # other value = passable, NA = impassable, so barrier cells are set to NA
+  # here. Built from scratch so that NoData cells (NA in the masks) become
+  # passable. finish_distance() then recodes barrier cells to Inf and
+  # restores NA for NoData, so in the output NA means NoData only.
   travel <- terra::ifel(is_target == 1, 0, terra::ifel(is_barrier == 1, NA, 1))
 
   # gridDist warns and returns NaN everywhere when there is no target.
