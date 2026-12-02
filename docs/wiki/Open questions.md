@@ -27,7 +27,7 @@ An index of the open questions marked across the wiki, grouped by page. Each que
 - Spatial CV block unit: county or FRS area
 - Which multiple-testing correction, and whether a held-out set is also needed
 - Satellite burned area as an independent check
-- Pruning or structuring the parameter sweep (324+ combinations for one measure)
+- Pruning or structuring the parameter sweep (432 combinations for one measure)
 
 ## [Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ")
 

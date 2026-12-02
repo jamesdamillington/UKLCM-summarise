@@ -15,7 +15,9 @@ A 25 m raster with the 21-class scheme (UKCEH 2021/2022 class codes). Band 1 is 
 
 [LCM 2022 is the starting year, chosen to capture the landscape at the time of the 2022 London fires (Wennington, Dagenham).]{decided by="James Millington" over="a year matched to the LSOA 2021 boundaries"}
 
-[Built land is LCM Urban (20) and Suburban (21).]{decided by="James Millington"}
+[Built land is LCM Urban (20) and Suburban (21).]{decided by="James Millington"} By BAP definition the Built-up Areas and Gardens habitat behind 20 and 21 also includes urban parkland, gardens, allotments and waste and derelict ground, while amenity grassland goes to Improved grassland (4) ([LCM2022 product documentation](https://catalogue.ceh.ac.uk/documents/c9449bf5-b8f6-4a1c-b3eb-0d70575cba39 "cite"), Appendix 2, read 2026-12-02; copy in `docs/pdfs/`). LCM classifies by spectral signature, so large vegetated sites probably still map as vegetation, but some vegetation (gardens, overgrown derelict land, park edges) sits inside the built classes. [The LCM built classes are used as they are; separating vegetated land from 20/21 with OS data is left to a later iteration (e.g. if UrbanFLAME is funded).]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-02 over="OS Open Greenspace to remove parks and allotments from 20/21"}
+
+Other LCM limits that bear on the vegetation classes (same documentation, Appendices 1 and 4): the land parcels behind the 25 m product have a 0.5 ha minimum mappable unit, and linear features (hedgerows, verges, embankments) are not classified, so they disappear into the surrounding class. Improved grassland is correct for 74% of validation points mapped as class 4 (about a tenth are arable), and Heather grassland for 51%; these GB-wide figures may not hold on the London fringe.
 
 [LCM 2022 is used for all Phase 1 incident years, as a known limitation; Phase 2 uses year-matched LCM (2007, 2015, 2019, 2022).]{decided by="James Millington" on=2026-12-01} This was an open question until 2026-12-01.
 
@@ -61,4 +63,4 @@ Candidate supporting data, not yet adopted:
 
 **Geocoded incidents beyond London.** Access to geocoded incident data from fire and rescue services outside LFB is likely to need a formal data-access agreement (James Millington, 2026-12-01). Until one is in place, the England tier is limited to the LSOA-level IRS FoI data.
 
-**Reference fire sites.** Wennington, Wanstead Flats and Dagenham (all 2022) are held in `config/config.yml` as approximate start or centre points for visual checks. They are not a validation dataset: there are no burned-area perimeters.
+**Reference fire sites.** Wennington and Dagenham (both 19 July 2022) and Wanstead Flats (16 July 2018) are held in `config/config.yml` as approximate start or centre points for visual checks. They are not a validation dataset: there are no burned-area perimeters.

@@ -12,12 +12,14 @@ A record of methods decisions and open questions for a solo research project on 
 - [Validation](Validation.md "id=01M8RE9855TFG4VYTWD7M9VMQ9"): outcomes, ignition pressure, cross-validation, independent checks
 - [Decisions](Decisions.md "id=01M8REABK3JVV79NDN2HS4V1FQ") and [Open questions](Open%20questions.md "id=01M8REABKRXRV97VXJ8YM4SJJE"): indexes of everything marked across the pages
 
-## Where things stand (2026-12-01)
+## Where things stand (2026-12-02)
 
-Phase 1 (Greater London and surrounding counties, LCM 2022) has a tested zone-composition stage. The neighbourhood stage was designed on 2026-12-01 (masks, surface-spread and spotting distances, focal vegetation share, patches, edge length, long-format zone summaries). Masks and the surface-spread and straight-line distances are built and tested in `R/neighbourhood.R`, but not yet run in the pipeline; next is wiring them into `_targets.R`, then patches, focal share, edge length and zone summaries one file at a time. Terms are defined in `GLOSSARY.md`.
+Phase 1 (Greater London and surrounding counties, LCM 2022) has a tested zone-composition stage. The neighbourhood stage was designed on 2026-12-01 (masks, surface-spread and spotting distances, focal vegetation share, patches, edge length, long-format zone summaries). Masks and the surface-spread and straight-line distances are built and tested in `R/neighbourhood.R` and wired into `_targets.R`; the first pipeline run on the London clip (2026-12-01) took 16.7 minutes and peaked at 13.9 GB of memory (details on [RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5")). Its rasters have not yet been checked: next is a visual check in QGIS (reference fire sites, the 7.1 km maximum surface distance, water barriers, NoData at the clip edge, masks) and a review of the wiring code, then patches, focal share, edge length and zone summaries one file at a time. Terms are defined in `GLOSSARY.md`.
 
 ## Recent decisions
 
+- 2026-12-02: classes regrouped from LCM2022 definitions (acid grassland with bracken separate; heath and bog together); ember sets cross deciduous woodland with heath_bog ([RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"))
+- 2026-12-02: LCM built classes used as they are; OS data for vegetation inside 20/21 left to a later iteration ([Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ"))
 - 2026-12-01: "vegetation" replaces "wildland"; composites are `veg_seminatural`, `veg_grassland`, `veg_all` ([RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"))
 - 2026-12-01: reach = surface spread around water or spotting from ember-producing vegetation ([RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5"))
 - 2026-12-01: structures from OS Open UPRN, no AddressBase ([Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ"))
@@ -34,6 +36,6 @@ All [decisions](Decisions.md "id=01M8REABK3JVV79NDN2HS4V1FQ").
 - Whether NFCC resource criteria are an outcome filter or a tested parameter
 - How to harmonise 2013-2021 fires to LSOA 2021 boundaries
 - Geocoded incident data outside London likely needs a data-access agreement
-- Pruning the parameter sweep (324+ combinations for one measure)
+- Pruning the parameter sweep (432 combinations for one measure)
 
 All [open questions](Open%20questions.md "id=01M8REABKRXRV97VXJ8YM4SJJE").

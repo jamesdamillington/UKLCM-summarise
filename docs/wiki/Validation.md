@@ -28,12 +28,12 @@ A standard random train/test split is not appropriate because of spatial autocor
 
 - [Which block unit: county or FRS area?]{open by="James Millington"}
 - [Which multiple-testing correction, and is a held-out set (unused during selection) also needed?]{open by="James Millington"}
-- [How should the parameter sweep be pruned or structured, given that one neighbourhood measure (settlement within reach of vegetation) already has 324 combinations, above the ~100-200 assumed here?]{open by="James Millington" email=james.millington@kcl.ac.uk} Noted 2026-12-01 when the neighbourhood stage was designed ([RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5")).
+- [How should the parameter sweep be pruned or structured, given that one neighbourhood measure (settlement within reach of vegetation) now has 432 combinations (324 before the fourth ember set was added on 2026-12-02), above the ~100-200 assumed here?]{open by="James Millington" email=james.millington@kcl.ac.uk} Noted 2026-12-01 when the neighbourhood stage was designed ([RUI definition](RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5")).
 
 ## Independent checks
 
 - [Should satellite burned area (EFFIS perimeters, Copernicus burned area) be used as an independent check on incident locations?]{open by="James Millington"}
 
-The 2022 reference sites (Wennington, Wanstead Flats, Dagenham) are for visual checks of candidate vegetation definitions, not validation: three points with no perimeters.
+The reference sites (Wennington and Dagenham 2022, Wanstead Flats 2018) are for visual checks of candidate vegetation definitions, not validation: three points with no perimeters.
 
 Related evidence: a 2025 preprint (Preece et al.) reports, using LCM, that small peri-urban fires dominate infrastructure exposure in England.

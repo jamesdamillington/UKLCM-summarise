@@ -17,13 +17,13 @@ The composites are nested: `veg_seminatural` is within `veg_grassland`, which is
 | 2 | Coniferous woodland | coniferous_woodland | Seminatural |
 | 3 | Arable | arable | All |
 | 4 | Improved grassland | improved_grassland | Grassland |
-| 5 | Neutral grassland | seminatural_grassland | Seminatural |
-| 6 | Calcareous grassland | seminatural_grassland | Seminatural |
-| 7 | Acid grassland | seminatural_grassland | Seminatural |
+| 5 | Neutral grassland | neutral_calcareous_grassland | Seminatural |
+| 6 | Calcareous grassland | neutral_calcareous_grassland | Seminatural |
+| 7 | Acid grassland (incl. bracken) | acid_grassland_bracken | Seminatural |
 | 8 | Fen | wetland | Seminatural |
-| 9 | Heather | heath | Seminatural |
-| 10 | Heather grassland | heath | Seminatural |
-| 11 | Bog | wetland | Seminatural |
+| 9 | Heather | heath_bog | Seminatural |
+| 10 | Heather grassland | heath_bog | Seminatural |
+| 11 | Bog | heath_bog | Seminatural |
 | 12 | Inland rock | bare_coastal | Never |
 | 13 | Saltwater | water | Never |
 | 14 | Freshwater | water | Never |
@@ -36,5 +36,7 @@ The composites are nested: `veg_seminatural` is within `veg_grassland`, which is
 | 21 | Suburban | suburban | Built |
 
 Raster bands: 1 = class, 2 = per-parcel probability (0-100), 3 = parcel purity (0-100). NoData = 0.
+
+Numbering: LCM codes differ from the BAP Broad Habitat numbers in Appendix 2 of the LCM2022 product documentation (`docs/pdfs/`). For example, BAP 10 Dwarf Shrub Heath is LCM 9 and 10, and BAP 9 Bracken has no LCM class (it is merged into Acid grassland, 7).
 
 Observed (London 2022, 2026-11-30): classes 5-7 are almost absent, because LCM puts most grassland, parks included, in class 4.

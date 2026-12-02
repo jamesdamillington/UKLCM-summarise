@@ -39,15 +39,17 @@ No quantitative criteria exist for these sub-types. [What quantitative criteria,
 
 | Composite | Adds |
 | --- | --- |
-| `veg_seminatural` | Woodland, semi-natural grassland, heath, wetland |
+| `veg_seminatural` | Woodland, neutral and calcareous grassland, acid grassland (with bracken), heath and bog, wetland |
 | `veg_grassland` | Improved grassland (4) |
 | `veg_all` | Arable (3) |
 
 [Improved grassland (class 4) is kept whole.]{decided by="James Millington" on=2026-11-30 over="splitting class 4 into amenity and agricultural grassland"} Pixel-level rules (distance to the urban edge, focal shares) are expected to exclude remote pasture instead. Splitting class 4 with OS Open Greenspace remains a possible sensitivity test.
 
-Observed in the first run (London 2022): LCM puts most grassland, parks included, in class 4, so semi-natural grassland is almost absent and `veg_seminatural` is effectively woodland only. Within 250 m of each 2022 fire site, class 4 is 91% at Wanstead Flats, 49% at Dagenham and 38% at Wennington (plus 31% arable), so `veg_seminatural` misses all three. The sites span sub-types: Wennington is classic interface, Wanstead Flats an interface island. Caveats: three sites only, and a fixed 250 m circle stands in for the burned area.
+Observed in the first run (London 2022): LCM puts most grassland, parks included, in class 4, so semi-natural grassland is almost absent and `veg_seminatural` is effectively woodland only. Within 250 m of each reference fire site, class 4 is 91% at Wanstead Flats, 49% at Dagenham and 38% at Wennington (plus 31% arable), so `veg_seminatural` misses all three. The sites span sub-types: Wennington is classic interface, Wanstead Flats an interface island. Caveats: three sites only, Wanstead Flats burned in 2018 so LCM 2022 shows it four years on, and a fixed 250 m circle stands in for the burned area.
 
-- [Which grassland classes are fire-relevant in the UK: improved (4) against neutral, calcareous and acid (5-7)?]{open by="James Millington"}
+[Classes are regrouped from the LCM2022 class definitions: acid grassland (7) is its own group because LCM merges bracken into it, neutral and calcareous grassland (5, 6) stay together, and heather, heather grassland and bog (9-11) form one heath_bog group, leaving fen and saltmarsh as wetland.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-02 over="seminatural_grassland 5-7, heath 9-10, bog in wetland"} Dead bracken is a significant late-summer fuel; heather on peat deeper than 0.5 m is Bog by definition, and LCM confuses 9, 10 and 11 in its own accuracy assessment, so separating heath from bog would be false precision ([LCM2022 product documentation](https://catalogue.ceh.ac.uk/documents/c9449bf5-b8f6-4a1c-b3eb-0d70575cba39 "cite"), Appendices 1, 2 and 4). The composites cover the same classes as before. A literature check on fuel and ember behaviour by class is still to do.
+
+- [Which grassland classes are fire-relevant in the UK: improved (4) against neutral and calcareous (5, 6) and acid grassland with bracken (7)?]{open by="James Millington"}
 - [Vegetation patch size never excludes vegetation: small patches such as urban parks stay vegetation, and patch area and enclosure are used only to tell sub-types apart.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="a minimum patch size that drops parks and small fragments"} Wanstead Flats shows parks can be fire sites in their own right.
 - [Hierarchical typology (rural/urban first, then woodland, heath-bog, grassland or arable subtype) or a single composite scale?]{open by="James Millington"} Current leaning (restated 2026-12-01, not decided): hierarchical subtypes (woodland, heath-bog, grassland, arable), with the vegetation composites as a sensitivity setting on the first-step thresholds only.
 
@@ -91,12 +93,12 @@ Steps 1 and 3 are implemented in `R/neighbourhood.R` and run in the pipeline (20
 
 [A settlement cell is within reach of vegetation if its surface-spread distance (measured around all mapped water, with NoData passable) is at most d, or its straight-line distance to ember-producing vegetation is at most a spotting distance S.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-01 over="straight-line distance through water; water as a barrier above a width threshold"} Surface fire cannot cross water but embers can, and ember production varies by vegetation [JM](https://console.nimbalyst.com/app/cite/claude-code/5507fa29-7aa2-4235-83cd-1ec93207c4b2/prompt/07683a30-7048-4261-bed8-ef357287078c "by='James Millington' email=james.millington@kcl.ac.uk at=2026-12-01T10:22:57.608Z quote='No, let%27s think about this further. Water as a barrier also depends on ember production which varies between veg class. e.g. grass fire less likely to produce embers than woodland. so could water barrier width calculation be skipped if woodland is beyond a given distance?'"). Splitting the two removes the need to measure water width: water wider than S fails the spotting test automatically. NoData is never a barrier. In the London clip the Thames at Wennington is mapped as fresh and salt water, not NoData (checked 2026-12-01).
 
-Swept: the ember-producing set (`{coniferous}`, `{coniferous, deciduous}`, woodland plus heath) and S (50, 100, 200 m). Both sets of values are placeholders.
+Swept: the ember-producing set and S (50, 100, 200 m). Both are placeholders pending a literature check. [The ember sets cross deciduous woodland with heath and bog: conifer, woodland (conifer and deciduous), conifer with heath_bog, and woodland with heath_bog.]{decided by="James Millington" email=james.millington@kcl.ac.uk on=2026-12-02 over="conifer, woodland, woodland plus heath"} Deciduous woodland stays in because, by BAP definition, dense scrub (under 5 m, over 30% cover) is Broadleaved woodland, so class 1 is where LCM holds dense gorse; the paired sets test whether adding it helps, with and without heath. This raises the reach combinations from 324 to 432.
 
 - [What spotting distances and ember-producing classes does the UK and international literature support?]{open by="James Millington" email=james.millington@kcl.ac.uk}
 - [Should spotting distance vary by vegetation subtype? This depends on the hierarchical typology question.]{open by="James Millington" email=james.millington@kcl.ac.uk}
 
-Known limitation: LCM has no scrub class, so gorse, a known UK ember source, is spread across heath, acid grassland and woodland classes and is caught only partly.
+Known limitation: LCM has no gorse or scrub class. Only dwarf gorse (*Ulex minor*) is named in the heath definition; dense common gorse belongs to Broadleaved woodland (class 1) by definition, and the heath notes say gorse can dominate the shrub layer of mapped heath, so gorse is spread across classes 1, 9, 10 and 7 and cannot be isolated.
 
 ### Edge length
 
