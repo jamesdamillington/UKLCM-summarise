@@ -37,6 +37,8 @@ The composites are nested: `veg_seminatural` is within `veg_grassland`, which is
 
 Raster bands: 1 = class, 2 = per-parcel probability (0-100), 3 = parcel purity (0-100). NoData = 0.
 
+Classes 12 and 15-18 (`bare_coastal`) and water (13, 14) are barriers to surface spread (see [RUI definition](../RUI%20definition.md "id=01M8RE8Z4H1BMXF4YRFGBN5CR5")).
+
 Numbering: LCM codes differ from the BAP Broad Habitat numbers in Appendix 2 of the LCM2022 product documentation (`docs/pdfs/`). For example, BAP 10 Dwarf Shrub Heath is LCM 9 and 10, and BAP 9 Bracken has no LCM class (it is merged into Acid grassland, 7).
 
 Observed (London 2022, 2026-11-30): classes 5-7 are almost absent, because LCM puts most grassland, parks included, in class 4.

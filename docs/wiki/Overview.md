@@ -39,4 +39,4 @@ flowchart LR
   CENSUS --> EXP
 ```
 
-[The R stack is terra, sf, exactextractr, dplyr and ggplot2, run through targets.]{decided by="James Millington" on=2026-12-01} The code is in [ukrui](https://github.com/jamesdamillington/ukrui). The zone-composition stage is built and tested. In the pixel-level (neighbourhood) stage, masks and distance layers run in the pipeline but their outputs are not yet checked (2026-12-02); patches, focal share, edge length and zone summaries are still to build. Inputs are on [Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ").
+[The R stack is terra, sf, exactextractr, dplyr and ggplot2, run through targets.]{decided by="James Millington" on=2026-12-01} The code is in [ukrui](https://github.com/jamesdamillington/ukrui). The zone-composition stage is built and tested. In the pixel-level (neighbourhood) stage, masks and distance layers run in the pipeline and their outputs were checked in QGIS (2026-12-02); patches, focal share, edge length and zone summaries are still to build. Inputs are on [Data](Data.md "id=01M8RE8DSK1BDPQ67SSWPNRMJZ").
